@@ -14,7 +14,7 @@ export type Transfer = {
 };
 export type Transaction = {
   id: string; user_id: string; account_kind: string; amount: number;
-  description: string; category: string; created_at: string;
+  description: string; category: string; transfer_id: string | null; created_at: string;
 };
 export type Notice = { id: string; title: string; message: string; read_at: string | null; created_at: string };
 
@@ -110,4 +110,24 @@ export async function adjustBalance(userId:string, account:"checking"|"savings",
 }
 export async function sendNotice(title:string, message:string, userId?: string) {
   return throwOnError(await supabase().rpc("horizon_send_notice", { p_title:title, p_message:message, p_user_id:userId || null })) as number;
+}
+
+export type LedgerPage = { rows: Transaction[]; total: number };
+export async function getLedgerPage(page:number, account:"all"|"checking"|"savings"="all"):Promise<LedgerPage> {
+  const profile=await currentProfile();
+  const size=25;
+  if(!Number.isInteger(page)||page<0||page>10000)throw new Error("Invalid page.");
+  let query=supabase().from("transactions").select("*",{count:"exact"}).eq("user_id",profile.id);
+  if(account!=="all")query=query.eq("account_kind",account);
+  const result=await query.order("created_at",{ascending:false}).order("id",{ascending:false}).range(page*size,page*size+size-1);
+  return {rows:throwOnError(result) as Transaction[],total:result.count??0};
+}
+export type SandboxCase = {id:string; owner_id:string; run_id:string; scenario:string; direction:"incoming"|"outgoing"; rail:"crypto"|"internal"; state:"pending"|"approved"|"rejected"; amount:number; created_at:string};
+export async function listSandboxCases():Promise<SandboxCase[]> {
+  const me=await currentProfile();if(me.role!=="admin")throw new Error("Admin access required.");
+  return throwOnError(await supabase().from("horizon_qa_cases").select("*").eq("owner_id",me.id).order("created_at",{ascending:false}).order("scenario").limit(60)) as SandboxCase[];
+}
+export async function seedSandboxCases():Promise<void> {
+  const me=await currentProfile();if(me.role!=="admin")throw new Error("Admin access required.");
+  throwOnError(await supabase().rpc("horizon_seed_qa_cases"));
 }
