@@ -4,8 +4,8 @@ import "./globals.css";
 import Providers from "./providers";
 
 export const metadata: Metadata = {
-  title: "Horizon — A clearer view of your finances",
-  description: "Meet Horizon: a beautifully organized financial workspace for account overviews, activity insights, and transfer request tracking.",
+  title: "Horizon Finance US — Financial perspectives and demo workspace",
+  description: "Explore sourced U.S. economic briefings, independent financial education, and a simulated account workspace. Horizon is not a bank and does not process real payments.",
 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return <html lang="en" className="dark"><body className="antialiased min-h-screen"><Providers><Suspense fallback={null}>{children}</Suspense></Providers></body></html>;
