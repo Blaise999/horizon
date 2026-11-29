@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import HorizonIdentity from "@/components/HorizonIdentity";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode, type ComponentType } from "react";
 import { ArrowLeftRight, Bell, ChevronDown, CircleHelp, CreditCard, LayoutDashboard, LogOut, Menu, Settings2, ShieldCheck, X, Activity, MessageSquare, RefreshCw, Check, Search } from "lucide-react";
@@ -19,7 +20,7 @@ const OTHER: Item[] = [
   { href:"/dashboard/support",title:"Help & support",icon:CircleHelp },
 ];
 export function Brand({light=false}:{light?:boolean}) {
-  return <Link href="/" className={`hd-brand ${light?"hd-brand-light":""}`} aria-label="Horizon home"><span className="hd-brand-mark"><span>H</span></span><span>horizon<span className="hd-brand-dot">.</span></span></Link>;
+  return <HorizonIdentity light={light}/>;
 }
 function useInbox(userId?:string) {
  const [items,setItems]=useState<Notice[]>([]),[count,setCount]=useState(0),[error,setError]=useState(""),[busy,setBusy]=useState(false);
@@ -50,9 +51,9 @@ export function Shell({children,active,title,eyebrow,subtitle}:{children:ReactNo
   const initials=((profile.first_name?.[0]||"")+(profile.last_name?.[0]||"")).toUpperCase()||"H";
   return <div className="hd-app"><aside className={`hd-sidebar ${open?"hd-sidebar-open":""}`}>
     <div className="hd-side-top"><Brand light/><button className="hd-mobile-close" onClick={()=>setOpen(false)} aria-label="Close menu"><X size={20}/></button></div>
-    <div className="hd-side-label">YOUR WORKSPACE</div><nav className="hd-nav">{nav(MAIN)}</nav>
-    <div className="hd-side-label hd-side-label-second">PREFERENCES</div><nav className="hd-nav">{nav(OTHER)}{profile.role==="admin"&&<Link href="/Admin" className="hd-nav-link"><ShieldCheck size={19}/>Admin console</Link>}</nav>
-    <div className="hd-side-bottom"><div className="hd-security"><ShieldCheck size={23}/><div><strong>Account workspace</strong><p>Protected by Supabase Auth</p></div></div><button className="hd-logout" onClick={async()=>{await signOut();router.replace("/dashboard/loginpage");}}><LogOut size={17}/>Sign out</button></div>
+    <div className="hd-side-label">ACCOUNT SERVICES</div><nav className="hd-nav">{nav(MAIN)}</nav>
+    <div className="hd-side-label hd-side-label-second">ADMINISTRATION & SUPPORT</div><nav className="hd-nav">{nav(OTHER)}{profile.role==="admin"&&<Link href="/Admin" className="hd-nav-link"><ShieldCheck size={19}/>Admin console</Link>}</nav>
+    <div className="hd-side-bottom"><div className="hd-security"><ShieldCheck size={23}/><div><strong>Simulation environment</strong><p>Internal ledger only</p></div></div><button className="hd-logout" onClick={async()=>{await signOut();router.replace("/dashboard/loginpage");}}><LogOut size={17}/>Sign out</button></div>
   </aside>
   {open&&<button aria-label="Close navigation" className="hd-overlay" onClick={()=>setOpen(false)}/>}
   <div className="hd-main"><header className="hd-topbar"><div className="hd-topbar-left"><button className="hd-icon-button hd-menu" onClick={()=>setOpen(true)} aria-label="Open navigation"><Menu size={22}/></button><span className="hd-topbar-breadcrumb">Workspace <span>/</span> <strong>{title}</strong></span></div><div className="hd-header-actions"><button className="hd-icon-button hd-message-trigger" aria-label={`Messages, ${inbox.count} unread`} aria-expanded={messagesOpen} onClick={()=>{setMessagesOpen(v=>!v);void inbox.refresh()}}><MessageSquare size={20}/>{inbox.count>0&&<span className="hd-unread">{inbox.count>99?"99+":inbox.count}</span>}</button><Link href="/dashboard/settings" className="hd-identity"><span className="hd-avatar">{initials}</span><span className="hd-identity-name">{profile.first_name||"Account"}<small>Demo workspace</small></span><ChevronDown size={15}/></Link></div></header>
