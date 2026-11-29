@@ -1,6 +1,7 @@
-export type Registration = { first: string; last: string; email: string; password: string; confirmation: string; acknowledged: boolean };
+export type Registration = { product: "checking" | "savings"; first: string; last: string; email: string; password: string; confirmation: string; acknowledged: boolean };
 
 export function registrationError(form: Registration, throughStep = 3): string {
+  if (!["checking", "savings"].includes(form.product)) return "Choose an account type.";
   for (const name of [form.first, form.last]) {
     if (!name.trim() || name.trim().length > 100 || !/\p{L}/u.test(name) || /[\p{Cc}<>]/u.test(name)) return "Enter your first and last names.";
   }

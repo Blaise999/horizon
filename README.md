@@ -1,3 +1,25 @@
+# Horizon Finance US — consolidated private-review source
+
+This archive merges the original Horizon project with the latest 20-section corporate landing page and the complete dashboard appearance, accounts, security center, navigation and activity updates. No remote repository, deployment or database has been modified.
+
+## Important security and operational limitations
+
+- The supplied base archive contained obfuscated executable code in `init` and `postcss.config.mjs`. The consolidated archive omits `init`, removes all `node init` script invocations, and replaces PostCSS and ESLint configuration with minimal standard versions. See `docs/SECURITY-NOTICE.md`. This is targeted remediation, not a security certification. If the original code was ever run, investigate and rotate potentially exposed credentials.
+- Use a separate development environment with synthetic data only. Do not use this source to accept deposits, collect real banking enrollment information, represent banking authorization or send external payments. Internal balances are not deposits and approval does not transmit funds. The updated landing and dashboard retain these disclosures. Legacy routes and database policies still need independent review.
+- The local development/start commands bind to localhost. No live Supabase or Vercel configuration is included or modified. Do not reuse unreviewed environment files or secrets.
+- A complete dependency-aware typecheck/build, browser QA, live auth/MFA testing and independent security review remain outstanding. No dependency lockfile was present in the supplied archive; review and pin dependencies before installing them. Image rights and dated news links require verification before publication.
+- The original enrollment route retains its own stylesheet to avoid losing its layout when the landing stylesheet is replaced.
+
+## Included changes and original setup notes
+
+- `docs/LANDING-UPDATE.md`: landing scope and limitations.
+- `docs/DASHBOARD-UPDATE.md`: dashboard scope and limitations.
+- `docs/SECURITY-NOTICE.md`: prior security findings.
+
+---
+
+## Original project setup notes (historical; subject to the limitations above)
+
 # Horizon Unified — Next.js + Supabase
 
 The former `horizon-main` and `horizon-backend-main` projects have been consolidated into **one Next.js project**. No Express server, MongoDB service, Redis server, or backend hosting is required. Database reads, authentication, secure ledger operations, approvals, and notifications use **Supabase Auth + Postgres with Row Level Security (RLS)**.

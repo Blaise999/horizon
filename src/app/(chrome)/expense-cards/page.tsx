@@ -357,7 +357,7 @@ function MinReceivedCard() {
         <div className="font-medium">Min Received (swap slippage)</div>
       </div>
       <p className="mt-1 text-sm text-[#9BB0C6]">
-        Illustrative only. Actual execution depends on pool liquidity, price impact, MEV and fees.
+        Estimated output. Actual execution depends on pool liquidity, price impact, MEV and fees.
       </p>
 
       <div className="mt-4 grid gap-3 md:grid-cols-3">
@@ -435,7 +435,7 @@ function FeeTierCard() {
       <div className="mt-4 rounded-xl bg-white/5 ring-1 ring-white/10 p-4">
         <div className="flex items-center gap-2 text-sm text-[#9BB0C6]">
           <Info className="h-4 w-4" />
-          <span>Estimated inclusion (illustrative):</span>
+          <span>Estimated inclusion:</span>
         </div>
         <div className="mt-1 text-lg font-semibold">
           {tier === "eco" && "10–45 min+ (congestion dependent)"}

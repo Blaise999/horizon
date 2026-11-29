@@ -3,6 +3,7 @@ import { supabase, throwOnError } from "./supabase";
 
 export type Profile = {
   id: string; email: string; first_name: string; last_name: string; phone: string;
+  application_status: "pending" | "approved" | "rejected"; requested_product: "checking" | "savings";
   role: "user" | "admin"; avatar_url: string | null; onboarding_complete: boolean;
   preferences: Record<string, unknown>; created_at: string;
 };
@@ -68,6 +69,9 @@ export async function getCustomerData() {
   };
 }
 export type CustomerData = Awaited<ReturnType<typeof getCustomerData>>;
+export async function reviewApplication(id: string, decision: "approved" | "rejected") {
+  throwOnError(await supabase().rpc("horizon_review_application", {p_id:id, p_decision:decision}));
+}
 export async function requestTransfer(fields: { rail: string; amount: number; beneficiary: string; account: "checking" | "savings"; note?: string; details?: Record<string, unknown> }) {
   const res = await supabase().rpc("horizon_request_transfer", {
     p_rail: fields.rail, p_amount: fields.amount, p_beneficiary: fields.beneficiary,
