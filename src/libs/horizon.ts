@@ -72,12 +72,18 @@ export type CustomerData = Awaited<ReturnType<typeof getCustomerData>>;
 export async function reviewApplication(id: string, decision: "approved" | "rejected") {
   throwOnError(await supabase().rpc("horizon_review_application", {p_id:id, p_decision:decision}));
 }
-export async function requestTransfer(fields: { rail: string; amount: number; beneficiary: string; account: "checking" | "savings"; note?: string; details?: Record<string, unknown> }) {
-  const res = await supabase().rpc("horizon_request_transfer", {
-    p_rail: fields.rail, p_amount: fields.amount, p_beneficiary: fields.beneficiary,
-    p_account: fields.account, p_note: fields.note ?? "", p_details: fields.details ?? {},
-  });
-  return throwOnError(res) as string;
+export async function sendTransferCode(draft: {rail:string;amount:number;beneficiary:string;account:string;note:string;asset:string}) {
+  const {data:{session}} = await supabase().auth.getSession();
+  if (!session) throw new Error("Please sign in.");
+  const response = await fetch("/api/transfer-code", {method:"POST", headers:{
+    "Content-Type":"application/json", Authorization:"Bearer "+session.access_token
+  }, body:JSON.stringify(draft)});
+  if (!response.ok) throw new Error((await response.json()).error || "Verification email unavailable.");
+}
+export async function confirmTransfer(code:string) {
+  const id = throwOnError(await supabase().rpc("horizon_confirm_transfer",{p_code:code}));
+  if (!id) throw new Error("The code is incorrect or expired. Request a new code if needed.");
+  return id as string;
 }
 export async function markRead(ids: string[]) {
   if (!ids.length) return;
