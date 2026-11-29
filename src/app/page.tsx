@@ -1,55 +1,46 @@
 "use client";
-import {useState} from "react";
+import { useState } from "react";
 import Link from "next/link";
-import {ArrowRight,ArrowUpRight,Menu,X,ChevronDown,ShieldCheck,BookOpen,ChartNoAxesCombined,FileText,MessageSquare,ArrowLeftRight,Landmark} from "lucide-react";
+import { ArrowRight, Menu, X } from "lucide-react";
 import HorizonIdentity from "@/components/HorizonIdentity";
 import ThemeSwitch from "@/components/ThemeSwitch";
 import "./horizon-home.css";
 
-const nav=[["Account guide","#account-guide"],["Economic research","#us-insights"],["Financial education","#money-guide"],["About Horizon","#about"]] as const;
-const resources=[
- {topic:"Economic activity",source:"Bureau of Economic Analysis",title:"U.S. economic accounts",description:"Explore official releases on GDP, personal income, household spending and saving.",href:"https://www.bea.gov/news/current-releases",tag:"BEA"},
- {topic:"Monetary policy",source:"Federal Reserve",title:"Federal Reserve policy",description:"Read the latest policy statements, meeting minutes and economic projections.",href:"https://www.federalreserve.gov/monetarypolicy.htm",tag:"FED"},
- {topic:"Prices and labor",source:"Bureau of Labor Statistics",title:"Inflation and employment",description:"Review official measures of consumer prices, payroll employment and unemployment.",href:"https://www.bls.gov/bls/newsrels.htm",tag:"BLS"},
+const services = [
+  { title: "Account overview", body: "See checking and savings together. Compare recorded income and spending over three, six or twelve months.", href: "/dashboard/dashboard", action: "View overview" },
+  { title: "Account activity", body: "Find an entry by description or narrow the ledger to one account. Each entry shows its date, amount and posting status.", href: "/dashboard/activity", action: "Browse activity" },
+  { title: "Transfer requests", body: "Record an amount and recipient, then follow the request from submission to a review decision.", href: "/dashboard/transfers", action: "Track requests" }
 ];
-const features=[
- {n:"01",icon:Landmark,title:"Account overview",description:"Review simulated checking and savings ledgers, account allocation and recorded cash flow.",href:"/dashboard/dashboard"},
- {n:"02",icon:ArrowLeftRight,title:"Request management",description:"Submit simulated transfer requests, follow review decisions and distinguish requests from ledger entries.",href:"/dashboard/transfers"},
- {n:"03",icon:FileText,title:"Transaction records",description:"Inspect recorded ledger activity, filter by account and review the paginated history.",href:"/dashboard/activity"},
- {n:"04",icon:MessageSquare,title:"Communications",description:"Find account notices and request updates in one searchable message center.",href:"/notifications"},
-];
-const guides=[
- {title:"Emergency savings",body:"Practical guidance on creating a financial reserve.",href:"https://www.consumerfinance.gov/an-essential-guide-to-building-an-emergency-fund/"},
- {title:"Cash-flow planning",body:"Tools for organizing income, expenses and financial priorities.",href:"https://www.consumerfinance.gov/consumer-tools/educator-tools/your-money-your-goals/toolkit/"},
- {title:"Credit and financial records",body:"Independent consumer resources and educational materials.",href:"https://www.consumerfinance.gov/consumer-tools/credit-reports-and-scores/"},
-];
-const questions=[
- ["Is Horizon a bank?","No. Horizon is an independent financial education and simulated ledger project. It is not a bank, broker, deposit-taking institution or payment provider."],
- ["Can I send or receive real money?","No. All balances and requests are internal demonstration records. The workspace cannot receive, hold or send real funds or cryptocurrency."],
- ["Where does the economic information come from?","Research links point to the original official U.S. government and Federal Reserve publications. Horizon is not affiliated with those organizations."],
- ["How do I explore the workspace?","Register a demo profile with email authentication. The dashboard provides internal account records, request tracking and messages. Do not enter real financial credentials or wallet secrets."],
-];
-function External({href,children}:{href:string;children:React.ReactNode}){return <a href={href} target="_blank" rel="noopener noreferrer">{children}<ArrowUpRight size={15}/></a>}
-export default function Page(){
- const [menu,setMenu]=useState(false);
- return <div className="hf-site" id="top">
- <header className="hf-header"><div className="hf-wrap hf-nav"><HorizonIdentity/><nav aria-label="Main navigation" className={menu?"hf-links hf-open":"hf-links"}>{nav.map(([name,href])=><a key={href} href={href} onClick={()=>setMenu(false)}>{name}</a>)}<Link className="hf-mobile-sign" href="/dashboard/loginpage">Sign in</Link></nav><ThemeSwitch/><div className="hf-account"><Link href="/dashboard/loginpage">Sign in</Link><Link className="hf-button" href="/create-account">Explore workspace <ArrowRight size={17}/></Link></div><button className="hf-menu" aria-label={menu?"Close navigation":"Open navigation"} aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button></div></header>
- <main>
- <section className="hf-hero"><div className="hf-wrap hf-hero-grid"><div className="hf-hero-copy"><span className="hf-kicker">HORIZON FINANCE US</span><h1>Your accounts,<br/><em>in view.</em></h1><div className="hf-gold-rule"/><p>Review checking and savings records, follow a request through review, or find the message that explains a change in your account.</p><div className="hf-hero-actions"><Link className="hf-button hf-gold-button" href="/dashboard/loginpage">Sign in to your dashboard <ArrowRight size={18}/></Link><Link className="hf-text-button" href="#account-guide">Read the account guide <ArrowUpRight size={16}/></Link></div><p className="hf-hero-note">Balances shown in this workspace are simulated. Requests do not move money.</p></div><figure className="hf-hero-photo"><img src="https://images.unsplash.com/photo-1777106800033-60faaaf4f2a3?auto=format&fit=crop&w=1800&q=85" alt="Manhattan skyline at dusk, photographed from across the water" width={1200} height={900} fetchPriority="high"/><figcaption>New York City · Editorial photography by <a href="https://unsplash.com/photos/new-york-city-skyline-at-dusk-with-empire-state-building-u64sw37eHZY" target="_blank" rel="noreferrer">Val Vesa / Unsplash</a>. Not Horizon premises.</figcaption></figure></div></section>
- <div className="hf-source-band"><div className="hf-wrap"><span>DIRECT ACCESS TO PUBLIC DATA</span><External href="https://www.bea.gov/">Economic accounts</External><External href="https://www.federalreserve.gov/">Monetary policy</External><External href="https://www.bls.gov/">Labor & prices</External><External href="https://www.consumerfinance.gov/">Consumer resources</External></div></div>
- <section id="account-guide" className="hf-section"><div className="hf-wrap">
-   <div className="hf-section-heading"><h2>Account guide</h2><p>Start with the question you came to answer.</p></div>
-   <div className="hf-research-grid">
-     <article><h3>What changed in my balance?</h3><p>Open Activity and select the account you want to review. Compare the dates and amounts of recent entries with your previous records.</p><Link href="/dashboard/activity">Review activity <ArrowRight size={16}/></Link></article>
-     <article><h3>Where is my request?</h3><p>Open Transfers to check the review status. A pending request and a posted ledger entry are separate records. Check both before submitting the same request again.</p><Link href="/dashboard/transfers">Track a request <ArrowRight size={16}/></Link></article>
-     <article><h3>Something looks unfamiliar</h3><p>Check your messages for an update. If you still need help, include the entry date and description when you contact support. Keep passwords and sign-in codes private.</p><Link href="/dashboard/support">Contact support <ArrowRight size={16}/></Link></article>
-   </div></div></section>
- <section className="hf-section" id="us-insights"><div className="hf-wrap"><div className="hf-section-heading"><div><span className="hf-kicker">01 / RESEARCH & ECONOMY</span><h2>The American<br/>economic landscape.</h2></div><p>Explore the primary sources that inform understanding of economic conditions. These are links to public research, not live market quotes or investment recommendations.</p></div><div className="hf-research-grid">{resources.map(r=><article key={r.tag}><div className="hf-research-meta"><span>{r.topic}</span><span>{r.tag}</span></div><h3>{r.title}</h3><p>{r.description}</p><div className="hf-source-name">{r.source}</div><External href={r.href}>View official releases</External></article>)}</div><div className="hf-research-foot"><External href="https://www.bls.gov/schedule/">Economic release calendar</External><External href="https://fred.stlouisfed.org/">Federal Reserve economic data (FRED)</External></div></div></section>
- <section className="hf-section hf-platform" id="platform"><div className="hf-wrap"><div className="hf-section-heading"><div><span className="hf-kicker">ACCOUNT SERVICES</span><h2>Your account workspace.</h2></div><p>Explore account administration in a structured simulation. No bank accounts, deposit services or external transfers are available.</p></div><div className="hf-feature-list">{features.map(f=>{const Icon=f.icon;return <article key={f.n}><span className="hf-feature-number">{f.n}</span><Icon size={24} strokeWidth={1.4}/><div><h3>{f.title}</h3><p>{f.description}</p></div><Link href={f.href} aria-label={"Explore "+f.title}>View service <ArrowRight size={18}/></Link></article>})}</div><div className="hf-workspace-footer"><span><ShieldCheck size={19}/> Authentication and access controls protect the simulated records.</span><Link className="hf-button" href="/create-account">Create a profile <ArrowRight size={17}/></Link></div></div></section>
- <section id="money-guide" className="hf-section hf-education"><div className="hf-wrap hf-education-grid"><figure><img src="https://images.unsplash.com/photo-1663524789625-b8d2ed6cac2b?auto=format&fit=crop&w=1100&q=82" alt="Person working at a desk with a laptop" width={800} height={1100} loading="lazy"/><figcaption>Editorial photography by <a href="https://unsplash.com/photos/a-person-working-on-a-laptop-liZglZKwkC8" target="_blank" rel="noreferrer">Kelly Sikkema / Unsplash</a>.</figcaption></figure><div><span className="hf-kicker">03 / FINANCIAL EDUCATION</span><h2>Knowledge is<br/>a lasting asset.</h2><p className="hf-intro">Learn about everyday financial decisions through independent Consumer Financial Protection Bureau resources.</p><div className="hf-guide-list">{guides.map(g=><article key={g.title}><BookOpen size={20} strokeWidth={1.5}/><div><h3>{g.title}</h3><p>{g.body}</p><External href={g.href}>Read the guide</External></div></article>)}</div><small>Educational resources only. No affiliation with the CFPB.</small></div></div></section>
- <section id="about" className="hf-section hf-about"><div className="hf-wrap hf-about-grid"><div><span className="hf-kicker">04 / ABOUT HORIZON</span><h2>Transparency<br/>comes first.</h2><p>Horizon Finance US is an independent financial education and software demonstration project. Our purpose is to present financial concepts and simulated account information in a clear, organized format.</p><p>We do not accept deposits, issue cards, provide investment advice or execute payments. The images on this site are editorial illustrations, not representations of our offices or affiliations.</p></div><div><span className="hf-kicker">FREQUENTLY ASKED QUESTIONS</span><div className="hf-faq">{questions.map(([q,a])=><details key={q}><summary>{q}<ChevronDown size={18}/></summary><p>{a}</p></details>)}</div></div></div></section>
- <section className="hf-cta"><div className="hf-wrap"><div><span className="hf-kicker">ACCOUNT ACCESS</span><h2>Return to your dashboard.</h2><p>Pick up where you left off in activity, requests or messages.</p></div><Link className="hf-button hf-gold-button" href="/dashboard/loginpage">Sign in <ArrowRight size={18}/></Link></div></section>
- </main>
- <footer className="hf-footer"><div className="hf-wrap"><div className="hf-footer-grid"><div><HorizonIdentity light/><p>Independent financial education<br/>and simulated account software.</p></div><div><strong>Explore</strong>{nav.map(([n,h])=><a key={h} href={h}>{n}</a>)}</div><div><strong>Workspace</strong><Link href="/dashboard/loginpage">Sign in</Link><Link href="/create-account">Create a profile</Link><Link href="/dashboard/support">Help and support</Link></div><div><strong>Public resources</strong><External href="https://www.federalreserve.gov/">Federal Reserve</External><External href="https://www.bea.gov/">BEA</External><External href="https://www.bls.gov/">BLS</External></div></div><div className="hf-footer-bottom"><span>© {new Date().getFullYear()} Horizon Finance US.</span><span>Not a bank or payment provider. No real deposits or transactions. All workspace balances are simulated.</span></div></div></footer>
- </div>
+export default function Page() {
+  const [open, setOpen] = useState(false);
+  return <div className="hf-site">
+    <header className="hf-header"><div className="hf-wrap hf-nav">
+      <HorizonIdentity/>
+      <nav aria-label="Main navigation" className={open ? "hf-links hf-open" : "hf-links"}>
+        <a href="#accounts" onClick={() => setOpen(false)}>Accounts</a>
+        <a href="#requests" onClick={() => setOpen(false)}>Request tracking</a>
+        <Link href="/dashboard/support">Support</Link>
+        <Link className="hf-mobile-sign" href="/dashboard/loginpage">Sign in</Link>
+      </nav>
+      <ThemeSwitch/><div className="hf-account"><Link href="/create-account">Create profile</Link><Link className="hf-button" href="/dashboard/loginpage">Sign in <ArrowRight size={16}/></Link></div>
+      <button className="hf-menu" aria-label={open ? "Close navigation" : "Open navigation"} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button>
+    </div></header>
+    <main>
+      <section className="hf-hero"><div className="hf-wrap hf-hero-grid">
+        <div className="hf-hero-copy"><h1>Your account<br/><em>at a glance.</em></h1><div className="hf-gold-rule"/>
+          <p>See what came in, what went out and which requests still need attention. Horizon brings your balances, activity and messages together.</p>
+          <div className="hf-hero-actions"><Link className="hf-button hf-gold-button" href="/dashboard/dashboard">Open dashboard <ArrowRight size={18}/></Link><Link className="hf-text-button" href="/create-account">Create a profile</Link></div>
+        </div><figure className="hf-hero-photo"><img src="https://images.unsplash.com/photo-1777106800033-60faaaf4f2a3?auto=format&fit=crop&w=1800&q=85" alt="Manhattan skyline at dusk, photographed from across the water" width={1200} height={900} fetchPriority="high"/><figcaption>New York City · Editorial photography by <a href="https://unsplash.com/photos/new-york-city-skyline-at-dusk-with-empire-state-building-u64sw37eHZY" target="_blank" rel="noreferrer">Val Vesa / Unsplash</a>.</figcaption></figure>
+      </div></section>
+      <section id="accounts" className="hf-section"><div className="hf-wrap"><div className="hf-section-heading"><h2>Account services</h2></div>
+        <div className="hf-research-grid">{services.map(s => <article key={s.href}><h3>{s.title}</h3><p>{s.body}</p><Link href={s.href}>{s.action}<ArrowRight size={16}/></Link></article>)}</div>
+      </div></section>
+      <section id="requests" className="hf-section hf-platform"><div className="hf-wrap hf-about-grid">
+        <div><h2>Follow a request</h2><p className="hf-intro">Each request has a reference you can look up later. Approval updates the Horizon ledger. External payment processing is not connected.</p></div>
+        <div className="hf-guide-list"><article><div><h3>Pending review</h3><p>Your request has been recorded. Check the recipient, amount and reference in your request history.</p></div></article><article><div><h3>Decision recorded</h3><p>Approved and rejected requests stay in your history. Open Activity to see posted entries separately.</p></div></article><Link className="hf-text-button hf-button" href="/dashboard/transfers">Open request history <ArrowRight size={16}/></Link></div>
+      </div></section>
+      <section className="hf-section"><div className="hf-wrap hf-about-grid"><div><h2>Messages &amp; support</h2><p className="hf-intro">Read account notices in your inbox. For help with a particular entry, keep its date and reference handy.</p></div><div className="hf-hero-actions"><Link className="hf-button" href="/notifications">Open inbox <ArrowRight size={16}/></Link><Link href="/dashboard/support">Account support</Link></div></div></section>
+    </main>
+    <footer className="hf-footer"><div className="hf-wrap"><HorizonIdentity light/><div className="hf-footer-bottom"><span>© {new Date().getFullYear()} Horizon Finance US</span><Link href="/dashboard/loginpage">Account sign in</Link></div></div></footer>
+  </div>;
 }
