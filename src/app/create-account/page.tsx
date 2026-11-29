@@ -1,8 +1,5 @@
-// app/create-account/page.tsx
-import CreatePage from "@/components/createpage"; // matches your components list
-
-export const metadata = { title: "Create Account – Horizon" };
-
-export default function Page() {
-  return <CreatePage />;
+import CreatePage from '@/components/createpage';
+export const metadata = { title: 'Create your test profile – Horizon' };
+export default function Page(){
+  return <CreatePage allowTestRegistration={process.env.NODE_ENV === 'development'}/>;
 }
