@@ -1,0 +1,17 @@
+"use client";
+import Link from 'next/link';
+import { useEffect,useState,type FormEvent } from 'react';
+import { AuthFrame } from '@/components/dashboard/AuthFrame';
+import { currentProfile } from '@/libs/horizon';
+import { supabase } from '@/libs/supabase';
+import { customerDetailsError,type CustomerDetails } from '@/libs/registration';
+const initial:CustomerDetails={first:'',last:'',email:'',phone:'',country:'',product:'checking'};
+export default function CreateUser(){
+ const [form,setForm]=useState(initial),[allowed,setAllowed]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
+ useEffect(()=>{currentProfile().then(p=>{if(p.role==='admin')setAllowed(true);else setError('Admin access required.');}).catch(()=>setError('Sign in as an administrator.'));},[]);
+ function change<K extends keyof CustomerDetails>(key:K,value:CustomerDetails[K]){setForm(f=>({...f,[key]:value}));}
+ async function submit(e:FormEvent){e.preventDefault();if(busy||!allowed)return;setError('');setMessage('');const issue=customerDetailsError(form);if(issue){setError(issue);return;}setBusy(true);try{
+ const {data}=await supabase().auth.getSession();if(!data.session)throw new Error('Sign in required.');const r=await fetch('/api/admin/users/create',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${data.session.access_token}`},body:JSON.stringify(form)});const d=await r.json();if(!r.ok)throw new Error(d.error);setMessage(d.warning||'Customer created and assigned to your desk. An email invitation was sent. The application is pending review.');setForm(initial);
+ }catch(e){setError(e instanceof Error?e.message:'Customer could not be created.');}finally{setBusy(false);}}
+ return <AuthFrame><div className="hd-eyebrow">ADMIN · CUSTOMER CREATION</div><h2>Create a customer</h2><p>Create a pending profile and invite the customer to choose their own password.</p>{error&&<div role="alert" className="hd-alert hd-alert-error">{error}</div>}{message&&<div role="status" className="hd-alert hd-alert-success">{message}</div>}{allowed&&<form className="hd-form" onSubmit={submit}><div className="hd-two"><label className="hd-field">First name<input required maxLength={100} value={form.first} onChange={e=>change('first',e.target.value)}/></label><label className="hd-field">Last name<input required maxLength={100} value={form.last} onChange={e=>change('last',e.target.value)}/></label></div><label className="hd-field">Email<input required type="email" maxLength={254} value={form.email} onChange={e=>change('email',e.target.value)}/></label><label className="hd-field">Phone (optional)<input type="tel" maxLength={40} value={form.phone} onChange={e=>change('phone',e.target.value)}/></label><label className="hd-field">Country of residence<input required maxLength={100} value={form.country} onChange={e=>change('country',e.target.value)}/></label><label className="hd-field">Requested account<select value={form.product} onChange={e=>change('product',e.target.value as CustomerDetails['product'])}><option value="checking">Checking · USD</option><option value="savings">Savings · USD</option></select></label><button className="hd-btn" disabled={busy}>{busy?'Creating…':'Create customer and send invitation'}</button></form>}<div className="hd-auth-footer"><Link href="/Admin">Back to admin</Link> · <Link href="/Adminlogin">Admin sign in</Link></div></AuthFrame>;
+}

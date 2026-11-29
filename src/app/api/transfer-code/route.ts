@@ -1,36 +1,29 @@
-import { randomInt, createHash } from "node:crypto";
-import { createClient } from "@supabase/supabase-js";
-
-const methods = new Set(["ach","wire","international","zelle","paypal","venmo","cashapp","revolut","wise","alipay","wechat","crypto","billpay"]);
-const networks: Record<string,string> = {BTC:"Bitcoin",ETH:"Ethereum",USDC:"Ethereum"};
+import { randomInt, createHash } from 'node:crypto';
+import { authClient, claims } from '@/libs/auth-server';
+import { validateDraft, isAsset, networks, railLabel, type TransferDraft } from '@/libs/transfer-engine';
 const fail = (error:string,status:number) => Response.json({error},{status});
-
 export async function POST(request:Request) {
-  const url=process.env.NEXT_PUBLIC_SUPABASE_URL, key=process.env.SUPABASE_SERVICE_ROLE_KEY;
+ try {
   const sender=process.env.HORIZON_TRANSFER_FROM_EMAIL, mail=process.env.RESEND_API_KEY;
-  if(!url || !key || !mail || !sender) return fail("Email verification is unavailable. No transfer request has been created.",503);
-  const token=request.headers.get("authorization")?.match(/^Bearer (\S+)$/i)?.[1];
-  if(!token) return fail("Please sign in.",401);
-  const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+  if(!sender||!mail)return fail('Email verification is unavailable. No transfer request has been created.',503);
+  const token=request.headers.get('authorization')?.match(/^Bearer (\S+)$/i)?.[1];
+  if(!token)return fail('Please sign in.',401);
+  const db=authClient(true);
   const {data:{user},error}=await db.auth.getUser(token);
-  if(error || !user?.email || !user.email_confirmed_at) return fail("A verified email is required.",403);
-  const draft=await request.json().catch(()=>null);
-  if(!draft || !methods.has(draft.rail) || !["checking","savings"].includes(draft.account)
-    || typeof draft.beneficiary!=="string" || draft.beneficiary.trim().length<2 || draft.beneficiary.length>160
-    || typeof draft.note!=="string" || draft.note.length>500 || typeof draft.amount!=="number"
-    || !Number.isFinite(draft.amount) || draft.amount<=0 || draft.amount>1000000 || Number(draft.amount.toFixed(2))!==draft.amount)
-    return fail("Review the recipient, account and amount.",400);
-  const asset=draft.asset;
-  if(draft.rail==="crypto" && !Object.hasOwn(networks,asset)) return fail("Select a supported asset.",400);
-  const details=draft.rail==="crypto"?{asset,network:networks[asset]}:{};
-  const code=randomInt(1000000).toString().padStart(6,"0");
-  const verifier=createHash("sha256").update(user.id+":"+code).digest("hex");
-  const issued=await db.rpc("horizon_issue_transfer_code",{p_user:user.id,p_verifier:verifier,
-    p_draft:{account:draft.account,rail:draft.rail,beneficiary:draft.beneficiary.trim(),amount:draft.amount,note:draft.note,details}});
-  if(issued.error) return fail(issued.error.message.includes("minute")?"Wait a minute before requesting another code.":"Account unavailable for this request.",issued.error.message.includes("minute")?429:400);
-  const sent=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+mail,"Content-Type":"application/json"},
-    body:JSON.stringify({from:sender,to:[user.email],subject:"Confirm your Horizon transfer request",text:
-      "Your code is "+code+". It expires in 10 minutes.\nRequest: USD "+draft.amount.toFixed(2)+" to "+draft.beneficiary+" via "+draft.rail+(draft.rail==="crypto"?" ("+asset+", "+networks[asset]+")":"")+".\nEnter this code only if you requested this transfer."})});
-  if(!sent.ok) return fail("The email service could not accept the verification message. Try again in a minute.",503);
+  if(error||!user?.email||!user.email_confirmed_at)return fail('A verified email is required.',403);
+  const session=claims(token);
+  if(session.horizon_verified!==true||session.role!=='authenticated'||!session.session_id)return fail('Complete login verification first.',403);
+  const raw=await request.json().catch(()=>null);
+  const invalid=validateDraft(raw);if(invalid)return fail(invalid,400);
+  const draft=raw as TransferDraft;
+  const details=draft.rail==='crypto'&&isAsset(draft.asset)?{asset:draft.asset,network:networks[draft.asset]}:{};
+  const code=randomInt(1000000).toString().padStart(6,'0');
+  const verifier=createHash('sha256').update(`${user.id}:${session.session_id}:${code}`).digest('hex');
+  const issued=await db.rpc('horizon_issue_transfer_code',{p_user:user.id,p_session:session.session_id,p_verifier:verifier,
+   p_draft:{account:draft.account,rail:draft.rail,beneficiary:draft.beneficiary.trim(),amount:draft.amount,note:draft.note.trim(),details}});
+  if(issued.error){const msg=issued.error.message;return msg.includes('minute')?fail('Wait a minute before requesting another code.',429):msg.includes('Insufficient')?fail('Insufficient available balance.',400):fail('Account unavailable for this request.',400);}
+  const sent=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+mail,'Content-Type':'application/json'},body:JSON.stringify({from:sender,to:[user.email],subject:'Confirm your Horizon transfer request',text:`Your code is ${code}. It expires in 10 minutes.\nRequest: USD ${draft.amount.toFixed(2)} from ${draft.account} to ${draft.beneficiary} via ${railLabel(draft.rail)}${draft.rail==='crypto'?' ('+draft.asset+', '+details.network+')':''}.\nThis is an internal request, not an external payment. Enter this code only if you requested it.`})});
+  if(!sent.ok)return fail('The email service could not accept the verification message. Try again in a minute.',503);
   return Response.json({sent:true});
+ }catch{return fail('Unable to send a verification code. Please try again.',503);}
 }

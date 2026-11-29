@@ -47,7 +47,7 @@ The Supabase `service_role`/secret key must **NEVER** be placed in a `NEXT_PUBLI
 ## 2. Set up Supabase
 
 1. Create or select a **Supabase project** and enable Email/Password authentication.
-2. Open **Supabase Dashboard → SQL Editor**, and run `supabase/migrations/202611220001_horizon.sql` once. It creates the tables, RLS policies, auth signup trigger, and admin-checked SQL functions.
+2. Open **Supabase Dashboard → SQL Editor**, and apply the files in `supabase/migrations/` in filename order, skipping migrations already applied. For the latest authentication hook and dashboard engine, see `docs/AUTH-FLOW-UPDATE.md` and `docs/DASHBOARD-ENGINE-UPDATE.md`. Apply on staging first.
 3. In **Authentication → URL Configuration**, set your **Site URL** and permitted **Redirect URLs** for local development and your deployed domain, including `/dashboard/forgotpassword`.
 4. Sign up using the website and confirm the email if email confirmation is enabled.
 5. To give your user an admin role, run the following SQL in the **Supabase SQL Editor** (replace the email with a confirmed, trusted account):
@@ -76,6 +76,7 @@ Visit `http://localhost:3000`. Build with `npm run build` after installing depen
 | New user setup | `/dashboard/onboarding` |
 | Customer dashboard | `/dashboard/dashboard` |
 | Transfer request | `/dashboard/transfers` |
+| Transfer request status | `/dashboard/transfers/[id]` |
 | Account activity | `/dashboard/activity` |
 | Notifications | `/notifications` |
 | Settings | `/dashboard/settings` |

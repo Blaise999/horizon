@@ -1,5 +1,6 @@
 "use client";
 import { supabase, throwOnError } from "./supabase";
+import type { TransferDraft } from "./transfer-engine";
 
 export type Profile = {
   id: string; email: string; first_name: string; last_name: string; phone: string;
@@ -16,27 +17,25 @@ export type Transfer = {
 export type Transaction = {
   id: string; user_id: string; account_kind: string; amount: number;
   description: string; category: string; transfer_id: string | null; created_at: string;
+  status: "pending" | "posted" | "rejected"; posted_at: string | null;
 };
 export type Notice = { id: string; title: string; message: string; read_at: string | null; created_at: string };
 
 export async function currentProfile(): Promise<Profile> {
   const client = supabase();
+  const { data: authState } = await client.auth.getSession();
+  const token = authState.session?.access_token;
+  if (!token) throw new Error("Please sign in to continue.");
+  let verified = false;
+  try { const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))); verified = payload.horizon_verified === true && payload.role === "authenticated"; } catch { /* invalid session */ }
+  if (!verified) throw new Error("Complete email verification to continue.");
   const { data: session, error: sessionErr } = await client.auth.getUser();
   if (sessionErr || !session.user) throw new Error("Please sign in to continue.");
   const profile = throwOnError(await client.from("profiles").select("*").eq("id", session.user.id).single());
   return profile as Profile;
 }
-export async function signIn(email: string, password: string) {
-  const result = await supabase().auth.signInWithPassword({ email, password });
-  throwOnError(result);
-  return currentProfile();
-}
-export async function signUp(email: string, password: string, firstName: string, lastName: string) {
-  const result = await supabase().auth.signUp({
-    email, password, options: { data: { first_name: firstName, last_name: lastName } },
-  });
-  throwOnError(result);
-  return { emailConfirmationRequired: !result.data.session };
+export function profileDestination(profile: Profile) {
+  return profile.role === "admin" ? "/Admin" : profile.application_status !== "approved" || profile.onboarding_complete ? "/dashboard/dashboard" : "/dashboard/onboarding";
 }
 export async function signOut() { throwOnError(await supabase().auth.signOut()); }
 export async function sendResetLink(email: string) {
@@ -72,7 +71,7 @@ export type CustomerData = Awaited<ReturnType<typeof getCustomerData>>;
 export async function reviewApplication(id: string, decision: "approved" | "rejected") {
   throwOnError(await supabase().rpc("horizon_review_application", {p_id:id, p_decision:decision}));
 }
-export async function sendTransferCode(draft: {rail:string;amount:number;beneficiary:string;account:string;note:string;asset:string}) {
+export async function sendTransferCode(draft: TransferDraft) {
   const {data:{session}} = await supabase().auth.getSession();
   if (!session) throw new Error("Please sign in.");
   const response = await fetch("/api/transfer-code", {method:"POST", headers:{
@@ -99,7 +98,7 @@ export async function getAdminData() {
     client.from("profiles").select("*").order("created_at",{ ascending:false }).limit(500),
     client.from("accounts").select("*").limit(1000),
     client.from("transfers").select("*").order("created_at",{ ascending:false }).limit(500),
-    client.from("transactions").select("*").order("created_at",{ ascending:false }).limit(500),
+    client.from("transactions").select("*").eq("status","posted").order("created_at",{ ascending:false }).limit(500),
     client.from("admin_audit").select("*").order("created_at",{ ascending:false }).limit(100),
   ]);
   return {
@@ -140,4 +139,12 @@ export async function listSandboxCases():Promise<SandboxCase[]> {
 export async function seedSandboxCases():Promise<void> {
   const me=await currentProfile();if(me.role!=="admin")throw new Error("Admin access required.");
   throwOnError(await supabase().rpc("horizon_seed_qa_cases"));
+}
+
+export async function getTransferRecord(id:string):Promise<Transfer> {
+  const profile=await currentProfile();
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))throw new Error("Request not found.");
+  const result=await supabase().from("transfers").select("*").eq("id",id).eq("user_id",profile.id).maybeSingle();
+  if(result.error||!result.data)throw new Error("Request not found or unavailable.");
+  return result.data as Transfer;
 }

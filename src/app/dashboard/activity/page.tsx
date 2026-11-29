@@ -1,5 +1,6 @@
 "use client";
 import { useEffect,useState,useMemo } from "react";
+import Link from "next/link";
 import { Search, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
 import { Shell, Empty, usd, shortDate, Status } from "@/components/dashboard/Shell";
 import { useCustomer } from "@/components/dashboard/useCustomer";
@@ -8,7 +9,7 @@ import { supabase } from "@/libs/supabase";
 import type { Transaction } from "@/libs/horizon";
 const PAGE_SIZE=25;
 type AccountFilter="all"|"checking"|"savings";
-type Row={id:string;created_at:string;label:string;amount:number;kind:string;status:string;type:"transaction"|"transfer";detail:string};
+type Row={id:string;created_at:string;label:string;amount:number;kind:string;status:string;type:"transaction"|"transfer";detail:string;transferId:string|null};
 export default function ActivityPage(){
  const {data,error,loading:customerLoading,refresh}=useCustomer();
  const {profile}=useWorkspaceProfile();
@@ -24,7 +25,7 @@ export default function ActivityPage(){
    setLoading(true);
    const fetchRows=async()=>{
      try{
-       let req=supabase().from("transactions").select("id,user_id,account_kind,amount,description,category,transfer_id,created_at",{count:"exact"}).eq("user_id",profile.id);
+       let req=supabase().from("transactions").select("id,user_id,account_kind,amount,description,category,transfer_id,created_at,status,posted_at",{count:"exact"}).eq("user_id",profile.id);
        if(account!=="all")req=req.eq("account_kind",account);
        if(query)req=req.ilike("description",`%${query.replace(/[\\%_]/g,"\\$&")}%`);
        if(start)req=req.gte("created_at",`${start}T00:00:00.000Z`);
@@ -36,7 +37,7 @@ export default function ActivityPage(){
      finally{if(live)setLoading(false)}
    };void fetchRows();return()=>{live=false};
  },[profile?.id,tab,account,query,start,end,page,revision,invalidDates]);
- const rows=useMemo<Row[]>(()=>tab==="transactions"?(ledger?.owner===profile?.id?ledger?.rows||[]:[]).map(t=>({id:t.id,created_at:t.created_at,label:t.description,amount:Number(t.amount),kind:t.account_kind,status:"posted",type:"transaction",detail:t.category})):(data?.transfers||[]).filter(t=>!invalidDates&&(account==="all"||t.from_account===account)&&(!query||`${t.rail} ${t.beneficiary}`.toLowerCase().includes(query.toLowerCase()))&&(!start||t.created_at.slice(0,10)>=start)&&(!end||t.created_at.slice(0,10)<=end)).map(t=>({id:t.id,created_at:t.created_at,label:`${t.rail.toUpperCase()} · ${t.beneficiary}`,amount:Number(t.amount),kind:t.from_account,status:t.status,type:"transfer",detail:t.note||"No note supplied"})),[tab,ledger,profile?.id,data,account,query,start,end,invalidDates]);
+ const rows=useMemo<Row[]>(()=>tab==="transactions"?(ledger?.owner===profile?.id?ledger?.rows||[]:[]).map(t=>({id:t.id,created_at:t.created_at,label:t.description,amount:Number(t.amount),kind:t.account_kind,status:t.status,type:"transaction",detail:t.category,transferId:t.transfer_id})):(data?.transfers||[]).filter(t=>!invalidDates&&(account==="all"||t.from_account===account)&&(!query||`${t.rail} ${t.beneficiary}`.toLowerCase().includes(query.toLowerCase()))&&(!start||t.created_at.slice(0,10)>=start)&&(!end||t.created_at.slice(0,10)<=end)).map(t=>({id:t.id,created_at:t.created_at,label:`${t.rail.toUpperCase()} · ${t.beneficiary}`,amount:Number(t.amount),kind:t.from_account,status:t.status,type:"transfer",detail:t.note||"No note supplied",transferId:t.id})),[tab,ledger,profile?.id,data,account,query,start,end,invalidDates]);
  const working=tab==="transactions"?loading:customerLoading;
  const count=tab==="transactions"?ledger?.total:rows.length;
  return <Shell title="Account activity" subtitle="Review ledger entries and separately track internal transfer requests.">
@@ -46,7 +47,7 @@ export default function ActivityPage(){
   {invalidDates&&<p className="hd-alert hd-alert-error" role="alert">The start date must not be after the end date.</p>}
   {(error||ledgerError)&&<p className="hd-alert hd-alert-error" role="alert">{ledgerError||error}</p>}
   <div className="hd-activity-count" aria-live="polite">{working?"Retrieving records…":`${count??0} matching records`}</div>
-  {!invalidDates&&!working&&(rows.length?<div className="hd-activity-list">{rows.map(r=>{const isOpen=expanded===r.id;return <article className="hd-activity-entry" key={`${r.type}-${r.id}`}><button className="hd-activity-row" aria-expanded={isOpen} onClick={()=>setExpanded(isOpen?null:r.id)}><span><strong>{r.label}</strong><small>{shortDate(r.created_at)} · {r.kind} · {r.type==="transfer"?"Request":"Ledger entry"}</small></span><span className="hd-activity-status">{r.type==="transaction"?<span className="hd-pill">Posted</span>:<Status value={r.status}/>}</span><strong className="hd-activity-amount">{r.type==="transfer"?"Requested: ":""}{usd(r.amount)}</strong>{isOpen?<ChevronUp size={18}/>:<ChevronDown size={18}/>}</button>{isOpen&&<div className="hd-activity-detail"><dl className="hd-detail-list"><div><dt>Internal record ID</dt><dd className="hd-wrap-id">{r.id}</dd></div><div><dt>{r.type==="transfer"?"Request note":"Category"}</dt><dd>{r.detail}</dd></div><div><dt>Recorded at (UTC)</dt><dd>{new Date(r.created_at).toISOString()}</dd></div><div><dt>Type</dt><dd>{r.type==="transfer"?"Internal transfer request":"Internal ledger entry"}</dd></div></dl></div>}</article>})}</div>:<Empty title="No matching records" body="Adjust your filters or refresh to retrieve new entries."/>)}
+  {!invalidDates&&!working&&(rows.length?<div className="hd-activity-list">{rows.map(r=>{const isOpen=expanded===r.id;return <article className="hd-activity-entry" key={`${r.type}-${r.id}`}><button className="hd-activity-row" aria-expanded={isOpen} onClick={()=>setExpanded(isOpen?null:r.id)}><span><strong>{r.label}</strong><small>{shortDate(r.created_at)} · {r.kind} · {r.type==="transfer"?"Request":"Ledger entry"}</small></span><span className="hd-activity-status"><Status value={r.status}/></span><strong className="hd-activity-amount">{r.type==="transfer"||r.status!=="posted"?"Requested: ":""}{usd(r.status!=="posted"?Math.abs(r.amount):r.amount)}</strong>{isOpen?<ChevronUp size={18}/>:<ChevronDown size={18}/>}</button>{isOpen&&<div className="hd-activity-detail"><dl className="hd-detail-list"><div><dt>Internal record ID</dt><dd className="hd-wrap-id">{r.id}</dd></div><div><dt>{r.type==="transfer"?"Request note":"Category"}</dt><dd>{r.detail}</dd></div><div><dt>Recorded at (UTC)</dt><dd>{new Date(r.created_at).toISOString()}</dd></div><div><dt>Type</dt><dd>{r.type==="transfer"?"Internal transfer request":"Internal ledger entry"}</dd></div></dl>{r.transferId&&<Link className="hd-link" href={`/dashboard/transfers/${r.transferId}`}>View request status →</Link>}</div>}</article>})}</div>:<Empty title="No matching records" body="Adjust your filters or refresh to retrieve new entries."/>)}
   {tab==="transactions"&&<div className="hd-pagination"><button className="hd-filter" disabled={page===0||working} onClick={()=>setPage(p=>Math.max(0,p-1))}><ChevronLeft size={16}/>Previous</button><span className="hd-muted">Page {page+1}{ledger?` of ${Math.max(1,Math.ceil(ledger.total/PAGE_SIZE))}`:""}</span><button className="hd-filter" disabled={working||!ledger||(page+1)*PAGE_SIZE>=ledger.total} onClick={()=>setPage(p=>p+1)}>Next<ChevronRight size={16}/></button></div>}
   </section><p className="hd-muted hd-section-gap">Ledger entries are internal accounting records. Transfer request approval is not confirmation of an external payment.</p>
  </Shell>;
