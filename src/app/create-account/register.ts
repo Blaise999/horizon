@@ -2,7 +2,7 @@
 import { authClient } from '@/libs/auth-server';
 import { registrationError,customerMetadata,type Registration } from '@/libs/registration';
 export async function registerProfile(form:Registration) {
-  if(process.env.NODE_ENV!=='development')return {error:'Test registration is available in local development only.'};
+  if(process.env.NODE_ENV!=='development')return {error:'Profile registration is available in local development only.'};
   const error=registrationError(form);if(error)return {error};
   try {
     const result=await authClient().auth.signUp({email:form.email.trim().toLowerCase(),password:form.password,options:{data:{...customerMetadata(form),referral_code:form.referral?.trim()||''},...(process.env.HORIZON_SITE_URL?{emailRedirectTo:new URL("/login",process.env.HORIZON_SITE_URL).toString()}:{})}});

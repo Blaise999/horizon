@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Menu, X } from "lucide-react";
 
+import EditorialWordmark from "@/components/EditorialWordmark";
 import ThemeSwitch from "@/components/ThemeSwitch";
 import "./horizon-front.css";
 
@@ -24,9 +25,6 @@ function Calculator({id}:{id:string}){
 }
 function Jump({href,children}:{href:string;children:React.ReactNode}){
  return href.startsWith("https:")?<a href={href} target="_blank" rel="noopener noreferrer">{children} <ArrowUpRight size={14}/></a>:<Link href={href}>{children} <ArrowRight size={14}/></Link>
-}
-function HorizonIdentity(){
- return <Link className="hf-wordmark" href="/" aria-label="Horizon Finance US home"><svg viewBox="0 0 44 36" fill="none" aria-hidden="true"><path d="M3 23a19 19 0 0 1 38 0M2 24h40M7 30h30" stroke="currentColor" strokeWidth="3.2"/></svg><span>Horizon<small>Finance US</small></span></Link>
 }
 export default function HorizonHome({slug}:{slug?:string}){
  const [scrolled,setScrolled]=useState(false);
@@ -53,7 +51,7 @@ export default function HorizonHome({slug}:{slug?:string}){
  const active=chapters.find(c=>c.id===open);
  const matches=chapters.flatMap(c=>c.items).filter(i=>(i[1]+" "+i[2]).toLowerCase().includes(query.trim().toLowerCase()));
  return <div className={"fc "+(slug?"fc-subpage":"fc-cover-page")}><a className="fc-skip" href="#main">Skip to content</a>
- <header className={"fc-header "+(!slug&&!scrolled&&!open?"fc-overlay":"fc-solid")} ref={header}><div className="fc-mast"><HorizonIdentity/><span className="fc-spacer"/><a className="fc-find" href={pathFor("finder")}>Find a service</a><ThemeSwitch/><Link className="fc-login" href={login}>Sign in ↗</Link>
+ <header className={"fc-header "+(!slug&&!scrolled&&!open?"fc-overlay":"fc-solid")} ref={header}><div className="fc-mast"><EditorialWordmark/><span className="fc-spacer"/><a className="fc-find" href={pathFor("finder")}>Find a service</a><ThemeSwitch/><Link className="fc-login" href={login}>Sign in ↗</Link>
  <details ref={drawer} className="fc-mobile"><summary aria-label="Main menu"><Menu className="menu-open" aria-hidden="true"/><X className="menu-close" aria-hidden="true"/></summary>
  <nav aria-label="Mobile navigation" onClick={e=>{if((e.target as Element).closest("a"))closeMobile()}}>
  {chapters.map(c=><details key={c.id}><summary>{c.name}</summary><a href={pathFor(c.id)}>Explore {c.name.toLowerCase()}</a>{c.items.map(i=><a key={i[0]} href={pathFor(i[0])}>{i[1]}</a>)}</details>)}
@@ -69,5 +67,5 @@ export default function HorizonHome({slug}:{slug?:string}){
  {chapters.filter(c=>!slug||c.id===chapter?.id).map(c=><div className={"fc-chapter chapter-"+c.id} key={c.id}>{!slug&&<section id={c.id} className="fc-feature"><figure><img loading="lazy" src={photo(c.image,960)} alt={c.alt}/></figure><div><small>{c.name}</small><h2>{c.title}</h2><p>{c.body}</p><a href={pathFor(c.id)}>{c.id==="planning"?"Open the calculators":"Explore "+c.name.toLowerCase()} ↓</a></div></section>}
  <div className="fc-items">{c.items.filter(i=>i[0]!==slug).map(([id,title,body])=><section key={id} id={id} className="fc-item"><h3><Link href={pathFor(id)}>{title}</Link></h3><p>{body}</p>{c.id==="planning"?<Calculator id={id}/>:<Jump href={pathFor(id)}>Explore {title.toLowerCase()}</Jump>}</section>)}</div></div>)}
  {(!slug||slug==="news")&&<section id="news" className="fc-news"><small>Company reports</small><h2>{slug?"Company releases":"Financial news"}</h2><div className="fc-filters" aria-label="Filter headlines">{["All",...stories.map(s=>s.publisher)].map(p=><button aria-pressed={publisher===p} onClick={()=>setPublisher(p)} key={p}>{p}</button>)}</div><div className="fc-stories">{stories.filter(s=>publisher==="All"||s.publisher===publisher).map(s=><article key={s.url}><img src={photo(s.image,760)} alt={s.alt} loading="lazy"/><small>{s.publisher} · <time dateTime={s.date}>{s.displayDate}</time></small><h3><a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a></h3><p>{s.summary}</p><Jump href={s.url}>Read release</Jump></article>)}</div></section>}
- <section id="access" className="fc-access"><h2>Ready to sign in?</h2><Jump href={login}>Client sign in</Jump><Jump href={enrollment}>New registration</Jump></section></main><footer><HorizonIdentity/><span>© 2026 Horizon Finance US</span><a href="#main">Back to top ↑</a></footer></div>
+ <section id="access" className="fc-access"><h2>Ready to sign in?</h2><Jump href={login}>Client sign in</Jump><Jump href={enrollment}>New registration</Jump></section></main><footer><EditorialWordmark/><span>© 2026 Horizon Finance US</span><a href="#main">Back to top ↑</a></footer></div>
 }

@@ -69,7 +69,7 @@ export default function CryptoLogicPage() {
           </p>
           <div className="mt-4 flex gap-2">
             <CTA href="/create-account" primary>Start crypto transfer</CTA>
-            <CTA href="/create-account">See a demo</CTA>
+            <CTA href="/create-account">Explore account access</CTA>
           </div>
         </motion.div>
       </section>
@@ -154,7 +154,7 @@ export default function CryptoLogicPage() {
             <FeeTierCard />
           </div>
           <div className="mt-4 flex gap-2">
-            <CTA href="/create-account" primary>Try a test transfer</CTA>
+            <CTA href="/create-account" primary>Explore transfer requests</CTA>
             <CTA href="/create-account">Explore supported networks</CTA>
           </div>
         </motion.div>
@@ -173,10 +173,10 @@ export default function CryptoLogicPage() {
             <Item>If an asset needs a <b>tag/memo</b>, include it. Missing tags may lose funds.</Item>
             <Item>On-chain transfers are <b>final</b> after confirmation—verify addresses carefully.</Item>
             <Item>Keep a small native balance (e.g., ETH) for gas when moving ERC-20 tokens.</Item>
-            <Item>Use test amounts for new addresses or first-time routes.</Item>
+            <Item>Review recipient details carefully for new addresses or first-time routes.</Item>
           </List>
           <div className="mt-4 flex gap-2">
-            <CTA href="/create-account">Send a small test</CTA>
+            <CTA href="/create-account">Explore transfer requests</CTA>
             <CTA href="/create-account" primary>Start crypto transfer</CTA>
           </div>
         </motion.div>

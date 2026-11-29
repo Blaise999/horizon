@@ -611,7 +611,7 @@ export function HeroDemo() {
             <Primary>
               Open multi‑currency <ArrowRight className="h-4 w-4" />
             </Primary>
-            <Ghost>See conversion demo</Ghost>
+            <Ghost>Explore the experience</Ghost>
           </div>
 
           {/* FX ticker */}

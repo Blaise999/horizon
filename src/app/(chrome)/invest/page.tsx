@@ -265,7 +265,7 @@ export default function InvestGrowPage() {
             </div>
             <div className="flex items-center gap-2 text-xs text-white/60">
               <RefreshCcw className="h-4 w-4" />
-              Mock prices
+              Illustrative prices · not live
             </div>
           </div>
 
@@ -303,7 +303,7 @@ export default function InvestGrowPage() {
           <div className="rounded-2xl bg-[#101826] ring-1 ring-white/10 p-5">
             <div className="flex items-center gap-2">
               <div className="p-2 rounded-xl bg-white/5 ring-1 ring-white/10"><Wallet2 /></div>
-              <div className="font-medium">DCA Backtest (toy) • {tab === "crypto" ? "Crypto" : tab === "stocks" ? "Stock" : "ETF"} basket</div>
+              <div className="font-medium">Illustrative DCA calculation • {tab === "crypto" ? "Crypto" : tab === "stocks" ? "Stock" : "ETF"} basket</div>
             </div>
 
             <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
@@ -358,7 +358,7 @@ export default function InvestGrowPage() {
             </div>
 
             <div className="mt-3 text-xs text-white/60">
-              Simulation uses normalized historical pattern scaled around the active asset’s current price. Replace with real OHLCV later.
+              This calculation uses a constructed price series, not actual market history or live prices.
             </div>
           </div>
 
