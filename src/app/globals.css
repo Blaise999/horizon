@@ -259,3 +259,7 @@ img, svg, video, canvas { display:block; max-width:100%; height:auto; }
   padding-inline: calc(env(safe-area-inset-left,0px) + 12px);
   scroll-padding-inline: 12px;
 }
+
+.appearance-switch { display:inline-grid; place-items:center; flex:0 0 auto; width:40px; height:40px; padding:0; border:1px solid #cad3da; border-radius:4px; background:#fff; color:#19364a; cursor:pointer; }
+html[data-appearance="dark"] .appearance-switch { background:#203447; color:#f2d7a1; border-color:#476074; }
+.appearance-switch:focus-visible { outline:2px solid #ae945d; outline-offset:3px; }
