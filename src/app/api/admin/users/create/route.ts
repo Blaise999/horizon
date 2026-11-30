@@ -38,7 +38,7 @@ export async function POST(req:Request){
    await admin.from('horizon_desk_invite_tickets').delete().eq('ticket',ticket);
    return NextResponse.json({error:'Customer ownership could not be verified. Contact the database administrator before retrying.'},{status:500});
   }
-  try{await sendAuthEmail(email,'Set up your Horizon profile',`You have been invited to create a Horizon profile. Choose your own password using this link:\n${invite.data.properties.action_link}\nYour application remains pending review. If you did not expect this invitation, ignore this message.`);}catch{return NextResponse.json({id,warning:'Customer created and assigned, but email delivery failed. Ask the customer to use the password recovery page.'});}
+  try{await sendAuthEmail(email,'Your Horizon profile has been created',`Your Horizon profile has been created. To finish setting up your sign-in, set your password securely using this link:\n${invite.data.properties.action_link}\nYour application remains pending review. If you did not request this profile, do not use the link.`);}catch{return NextResponse.json({id,warning:'Customer created and assigned, but email delivery failed. Ask the customer to use the password recovery page.'});}
   return NextResponse.json({id});
  }catch{return NextResponse.json({error:'Unable to create customer. Check the authentication configuration.'},{status:503});}
 }
