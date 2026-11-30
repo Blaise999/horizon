@@ -14,6 +14,7 @@ export default function CreatePage({registrationOpen=false}:{registrationOpen?:b
  const [employment,setEmployment]=useState(''),[taxTools,setTaxTools]=useState('');
  const [verificationEmail,setVerificationEmail]=useState('');
  const [code,setCode]=useState('');
+ const [codeLength,setCodeLength]=useState(6);
  const [codeNotice,setCodeNotice]=useState('');
  const heading=useRef<HTMLHeadingElement>(null);
  const lastStep=steps.length-1;
@@ -29,7 +30,7 @@ export default function CreatePage({registrationOpen=false}:{registrationOpen?:b
  }
  async function submit(e:FormEvent){e.preventDefault();if(busy)return;const problem=validate(step);if(problem){setError(problem);return;}if(step<lastStep){go(step+1);return;}
   if(!registrationOpen){setError('Registration is not currently open.');return;}
-  setBusy(true);setError('');try{const r=await registerProfile(form);if(r.error){setError(r.error);return;}if(r.confirmationRequired){setVerificationEmail(form.email.trim());if(!r.delivered)setError('We could not send the email. Wait a minute, then select Resend code.');}setForm({...empty});setEmployment('');setTaxTools('');}catch{setError('Registration could not be completed. Please try again.');}finally{setBusy(false);}
+  setBusy(true);setError('');try{const r=await registerProfile(form);if(r.error){setError(r.error);return;}if(r.confirmationRequired){setVerificationEmail(form.email.trim());setCodeLength(r.codeLength ?? 6);if(!r.delivered)setError('We could not send the email. Wait a minute, then select Resend code.');}setForm({...empty});setEmployment('');setTaxTools('');}catch{setError('Registration could not be completed. Please try again.');}finally{setBusy(false);}
  }
  async function confirmEmail(event: FormEvent<HTMLFormElement>) {
   event.preventDefault();
@@ -71,9 +72,9 @@ export default function CreatePage({registrationOpen=false}:{registrationOpen?:b
  {!registrationOpen?<section className={styles.panel}><h1>Registration is not currently open</h1><p className={styles.intro}>Existing members can sign in.</p><Link className={styles.primary} href="/login">Sign in <ArrowRight size={18}/></Link></section>:verificationEmail?<section className={`${styles.panel} ${styles.verificationPanel}`}>
  <div className={styles.sectionIcon}><Mail size={25}/></div>
  <h1>Verify your email</h1>
- <p className={styles.intro}>Enter the six-digit code sent to <strong>{verificationEmail}</strong>.</p>
+ <p className={styles.intro}>Enter the {codeLength}-digit code sent to <strong>{verificationEmail}</strong>.</p>
  <form onSubmit={confirmEmail}>
-  <label className={styles.field}>Verification code<input className={styles.codeInput} required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} disabled={busy} value={code} onChange={event=>setCode(event.target.value.replace(/\D/g,''))}/></label>
+  <label className={styles.field}>Verification code<input className={styles.codeInput} required inputMode="numeric" autoComplete="one-time-code" pattern={`[0-9]{${codeLength}}`} maxLength={codeLength} disabled={busy} value={code} onChange={event=>setCode(event.target.value.replace(/\D/g,''))}/></label>
   {error&&<div className={styles.error} role="alert">{error}</div>}
   {codeNotice&&<p className={styles.intro} role="status">{codeNotice}</p>}
   <div className={styles.actions}>

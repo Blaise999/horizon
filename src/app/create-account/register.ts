@@ -43,7 +43,14 @@ export async function registerProfile(form: Registration) {
       options: { data: { ...customerMetadata(form), referral_code: form.referral?.trim() || '' } },
     });
     const code = result.data?.properties?.email_otp;
-    if (result.error || !code || !/^\d{6}$/.test(code)) return { error: genericSignupError };
+    if (result.error) {
+      console.warn('Signup code generation failed', { status: result.error.status, code: result.error.code });
+      return { error: genericSignupError };
+    }
+    if (!code || !/^\d{6,10}$/.test(code)) {
+      console.warn('Signup code format rejected', { length: code?.length });
+      return { error: 'Email verification is temporarily unavailable. Please try again later.' };
+    }
 
     const jar = await cookies();
     jar.set(signupCookie, seal(JSON.stringify({ email, code, expires: Date.now() + codeLifetime * 1000 })), {
@@ -55,9 +62,9 @@ export async function registerProfile(form: Registration) {
     });
     try {
       await deliverCode(email, code);
-      return { error: '', confirmationRequired: true, delivered: true };
+      return { error: '', confirmationRequired: true, codeLength: code.length, delivered: true };
     } catch {
-      return { error: '', confirmationRequired: true, delivered: false };
+      return { error: '', confirmationRequired: true, codeLength: code.length, delivered: false };
     }
   } catch {
     return { error: 'Registration is temporarily unavailable. Please try again later.' };
@@ -65,8 +72,8 @@ export async function registerProfile(form: Registration) {
 }
 
 export async function verifyRegistrationEmail(email: string, code: string) {
-  if (!registrationOpen() || typeof email !== 'string' || email.length > 254 || typeof code !== 'string' || !/^\d{6}$/.test(code)) {
-    return { error: 'Enter the six-digit code from your email.' };
+  if (!registrationOpen() || typeof email !== 'string' || email.length > 254 || typeof code !== 'string' || !/^\d{6,10}$/.test(code)) {
+    return { error: 'Enter the verification code from your email.' };
   }
   try {
     const { error } = await authClient().auth.verifyOtp({
