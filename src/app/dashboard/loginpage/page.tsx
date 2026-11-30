@@ -10,7 +10,7 @@ export default function LoginPage(){
  const router=useRouter();const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[show,setShow]=useState(false),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  useEffect(()=>{currentProfile().then(p=>router.replace(profileDestination(p))).catch(()=>{});},[router]);
  async function submit(e:FormEvent){e.preventDefault();if(busy)return;setBusy(true);setError('');try{
- const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});const d=await r.json();if(!r.ok)throw new Error(d.error);try{sessionStorage.setItem('horizon_login_masked',d.emailMasked);}catch{}setPassword('');router.push('/login/verify');
+ const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});const d=await r.json();if(!r.ok)throw new Error(d.error);if(d.adminPasskey){setPassword('');router.push('/Adminlogin');return;}try{sessionStorage.setItem('horizon_login_masked',d.emailMasked);}catch{}setPassword('');router.push('/login/verify');
  }catch(e){setError(e instanceof Error?e.message:'Sign in failed.');}finally{setBusy(false);}}
  return <AuthFrame mode="signin"><div className={styles.icon}><LockKeyhole size={24}/></div><h2>Sign in</h2><form className="hd-form" onSubmit={submit}>
  {error&&<div role="alert" className="hd-alert hd-alert-error">{error}</div>}
