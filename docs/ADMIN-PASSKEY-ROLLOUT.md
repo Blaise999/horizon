@@ -1,6 +1,6 @@
 # Administrator passkey rollout — design and release checklist
 
-Status: design only; not yet implemented. Do not deploy this change as an authentication migration.
+Status: draft implementation on a non-production branch. Not built or tested against staging; do not merge or deploy yet.
 
 ## Scope
 Replace emailed login codes for administrators with password plus a WebAuthn assertion, verified on the server. Customer login, signup, recovery, ledger and dashboard behavior are unchanged. Both existing administrator email addresses are already confirmed. Do not disable global email confirmation or customer verification.
@@ -30,4 +30,13 @@ References:
 - https://supabase.com/docs/guides/auth/auth-mfa
 - https://www.w3.org/TR/webauthn-3/
 
-No credentials, production changes or auth bypasses are included in this design.
+## Draft implementation
+- `src/app/Adminlogin/page.tsx`: dedicated administrator password and device screen; register a device only from an existing verified administrator session.
+- `src/app/api/auth/admin-passkey/route.ts`: role and password checks, server-issued WebAuthn challenge, required device user verification, session-bound completion and secure enrollment.
+- `supabase/admin-passkey-staging.sql`: additive schema, service-only credentials and enrollment records, atomic completion RPCs, access-token hook and email verification guard. Apply on staging only.
+- `src/app/api/auth/login/route.ts` and customer login page: enrolled administrators are routed to the dedicated admin screen before any email is sent. Until first enrollment, the legacy customer OTP path remains available for bootstrap; admins without an existing recent verified session need controlled owner-assisted enrollment. The dedicated admin page never issues OTP.
+- SimpleWebAuthn dependencies pinned in package.json. Regenerate the package lock with `npm install --package-lock-only`, install with `npm ci`, then run `npm run typecheck` and `npm run build`. Registry DNS is unavailable in the editing environment, so the lockfile is not updated and no build has been run.
+- Set HORIZON_SITE_URL to the exact HTTPS origin on staging. Existing verified administrator sessions must be recent (15 minutes); visit /Adminlogin while signed in and select Register this device. Then sign in with the password and registered device. Enroll a backup while signed in through a fresh passkey session.
+- Check stale pre-cutover JWTs and revoke affected legacy sessions at release; previously issued access tokens may persist until expiry. Confirm both administrators have working keys before enforcing the final admin-only cutover.
+
+No credentials, production changes or auth bypasses are included in this branch.
