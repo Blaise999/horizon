@@ -35,7 +35,7 @@ export async function currentProfile(): Promise<Profile> {
   return profile as Profile;
 }
 export function profileDestination(profile: Profile) {
-  return profile.role === "admin" ? "/Admin" : profile.application_status !== "approved" || profile.onboarding_complete ? "/dashboard/dashboard" : "/dashboard/onboarding";
+  return profile.role === "admin" ? "/Admin" : profile.onboarding_complete ? "/dashboard/dashboard" : "/dashboard/onboarding";
 }
 export async function signOut() { throwOnError(await supabase().auth.signOut()); }
 export async function sendResetLink(email: string) {
