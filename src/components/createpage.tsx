@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRef,useState,type FormEvent } from 'react';
 import { ArrowLeft,ArrowRight,Check,CheckCircle2,UserRound,Mail,LockKeyhole,ClipboardCheck,Eye,EyeOff,Loader2,BriefcaseBusiness,ReceiptText } from 'lucide-react';
 import styles from './enrollment.module.css';
-import { registerProfile } from '@/app/create-account/register';
+import { registerProfile,resendRegistrationEmail,verifyRegistrationEmail } from '@/app/create-account/register';
 import { registrationError,customerDetailsError,passwordError,type Registration } from '@/libs/registration';
 
 const steps=[{title:'Your details',icon:UserRound},{title:'Contact details',icon:Mail},{title:'Employment preferences',icon:BriefcaseBusiness},{title:'Tax tools',icon:ReceiptText},{title:'Password',icon:LockKeyhole},{title:'Review',icon:ClipboardCheck}];
@@ -12,6 +12,9 @@ const empty:Registration={product:'checking',first:'',last:'',email:'',phone:'',
 export default function CreatePage({registrationOpen=false}:{registrationOpen?:boolean}){
  const [form,setForm]=useState<Registration>(empty),[step,setStep]=useState(0),[error,setError]=useState(''),[busy,setBusy]=useState(false),[show,setShow]=useState(false),[message,setMessage]=useState('');
  const [employment,setEmployment]=useState(''),[taxTools,setTaxTools]=useState('');
+ const [verificationEmail,setVerificationEmail]=useState('');
+ const [code,setCode]=useState('');
+ const [codeNotice,setCodeNotice]=useState('');
  const heading=useRef<HTMLHeadingElement>(null);
  const lastStep=steps.length-1;
  const progress=Math.round((step+1)/steps.length*100);
@@ -26,13 +29,58 @@ export default function CreatePage({registrationOpen=false}:{registrationOpen?:b
  }
  async function submit(e:FormEvent){e.preventDefault();if(busy)return;const problem=validate(step);if(problem){setError(problem);return;}if(step<lastStep){go(step+1);return;}
   if(!registrationOpen){setError('Registration is not currently open.');return;}
-  setBusy(true);setError('');try{const r=await registerProfile(form);if(r.error){setError(r.error);return;}setForm({...empty});setEmployment('');setTaxTools('');setMessage(r.confirmationRequired?'Check your email to confirm your profile, then sign in.':'Your profile has been submitted. Sign in to view its status.');}catch{setError('Registration could not be completed. Please try again.');}finally{setBusy(false);}
+  setBusy(true);setError('');try{const r=await registerProfile(form);if(r.error){setError(r.error);return;}if(r.confirmationRequired)setVerificationEmail(form.email.trim());else setMessage('Your profile has been submitted. Sign in to view its status.');setForm({...empty});setEmployment('');setTaxTools('');}catch{setError('Registration could not be completed. Please try again.');}finally{setBusy(false);}
+ }
+ async function confirmEmail(event: FormEvent<HTMLFormElement>) {
+  event.preventDefault();
+  if (busy) return;
+  setBusy(true);
+  setError('');
+  setCodeNotice('');
+  try {
+    const result = await verifyRegistrationEmail(verificationEmail,code);
+    if (result.error) { setError(result.error); return; }
+    setVerificationEmail('');
+    setCode('');
+    setMessage('Your email is confirmed. Sign in to continue.');
+  } catch {
+    setError('Could not verify your email. Try again.');
+  } finally {
+    setBusy(false);
+  }
+ }
+ async function resendCode() {
+  if (busy) return;
+  setBusy(true);
+  setError('');
+  setCodeNotice('');
+  try {
+    const result = await resendRegistrationEmail(verificationEmail);
+    if (result.error) setError(result.error);
+    else setCodeNotice('A new code was requested.');
+  } catch {
+    setError('Could not resend the code. Try again.');
+  } finally {
+    setBusy(false);
+  }
  }
  const Icon=steps[step].icon;
  return <div className={styles.enrollment}>
- <aside className={styles.sidebar}><EditorialWordmark className={styles.brand}/><div className={styles.sideIntro}><h2>Create your profile</h2></div><nav aria-label="Registration steps"><ol className={styles.steps}>{steps.map((s,i)=><li key={s.title}><button type="button" disabled={busy||!!message||i>step} aria-current={i===step?'step':undefined} onClick={()=>go(i)} className={styles.step+' '+(i===step?styles.active:'')}><span className={styles.stepIcon+' '+(i<step?styles.done:'')}>{i<step?<Check size={16}/>:<s.icon size={17}/>}</span><strong>{s.title}</strong></button></li>)}</ol></nav></aside>
+ <aside className={styles.sidebar}><EditorialWordmark className={styles.brand}/><div className={styles.sideIntro}><h2>Create your profile</h2></div><nav aria-label="Registration steps"><ol className={styles.steps}>{steps.map((s,i)=><li key={s.title}><button type="button" disabled={busy||!!message||!!verificationEmail||i>step} aria-current={i===step?'step':undefined} onClick={()=>go(i)} className={styles.step+' '+(i===step?styles.active:'')}><span className={styles.stepIcon+' '+(i<step?styles.done:'')}>{i<step?<Check size={16}/>:<s.icon size={17}/>}</span><strong>{s.title}</strong></button></li>)}</ol></nav></aside>
  <main className={styles.main}><header className={styles.top}><span><LockKeyhole size={16}/> Registration</span><Link href="/login">Already registered? <strong>Sign in</strong></Link></header><div className={styles.body}>
- {!registrationOpen?<section className={styles.panel}><h1>Registration is not currently open</h1><p className={styles.intro}>Existing members can sign in.</p><Link className={styles.primary} href="/login">Sign in <ArrowRight size={18}/></Link></section>:message?<section className={styles.panel}><div className={styles.successIcon}><CheckCircle2 size={35}/></div><h1>Profile submitted</h1><p role="status" className={styles.intro}>{message}</p><Link className={styles.primary} href="/login">Continue to sign in <ArrowRight size={18}/></Link></section>:<>
+ {!registrationOpen?<section className={styles.panel}><h1>Registration is not currently open</h1><p className={styles.intro}>Existing members can sign in.</p><Link className={styles.primary} href="/login">Sign in <ArrowRight size={18}/></Link></section>:verificationEmail?<section className={styles.panel}>
+ <h1>Verify your email</h1>
+ <p className={styles.intro}>Enter the six-digit code sent to {verificationEmail}.</p>
+ <form onSubmit={confirmEmail}>
+  <label className={styles.field}>Verification code<input required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} disabled={busy} value={code} onChange={event=>setCode(event.target.value.replace(/\D/g,''))}/></label>
+  {error&&<div className={styles.error} role="alert">{error}</div>}
+  {codeNotice&&<p className={styles.intro} role="status">{codeNotice}</p>}
+  <div className={styles.actions}>
+   <button className={styles.secondary} type="button" disabled={busy} onClick={resendCode}>Resend code</button>
+   <button className={styles.primary} type="submit" disabled={busy}>Verify email <ArrowRight size={18}/></button>
+  </div>
+ </form>
+ </section>:message?<section className={styles.panel}><div className={styles.successIcon}><CheckCircle2 size={35}/></div><h1>Profile submitted</h1><p role="status" className={styles.intro}>{message}</p><Link className={styles.primary} href="/login">Continue to sign in <ArrowRight size={18}/></Link></section>:<>
  <div className={styles.progressLine}><span>STEP {step+1} OF {steps.length}</span><span>{progress}%</span></div><div className={styles.progress} role="progressbar" aria-label="Registration progress" aria-valuenow={step+1} aria-valuemin={0} aria-valuemax={steps.length}><span style={{width:progress+'%'}}/></div>
  <section className={styles.panel}><div className={styles.sectionIcon}><Icon size={25}/></div><h1 ref={heading} tabIndex={-1}>{steps[step].title}</h1><form onSubmit={submit}><fieldset className={styles.stepFields} disabled={busy}>
  {step===0&&<><div className={styles.inputGrid}><label className={styles.field}>First name<input required autoComplete="given-name" maxLength={100} value={form.first} onChange={e=>set('first',e.target.value)}/></label><label className={styles.field}>Last name<input required autoComplete="family-name" maxLength={100} value={form.last} onChange={e=>set('last',e.target.value)}/></label></div><fieldset className={styles.group}><legend>Account preference</legend><div className={styles.choices}>{(['checking','savings'] as const).map(p=><button key={p} type="button" aria-pressed={form.product===p} className={styles.choice+' '+(form.product===p?styles.selected:'')} onClick={()=>set('product',p)}><span className={styles.choiceMark}>{form.product===p&&<Check size={15}/>}</span><strong>{p==='checking'?'Checking tools':'Savings tools'}</strong></button>)}</div></fieldset></>}
