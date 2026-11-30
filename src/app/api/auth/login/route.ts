@@ -11,6 +11,10 @@ export async function POST(req:Request) {
     const token=claims(data.session.access_token);
     if(!token.session_id||token.horizon_verified!==false||token.role!=='horizon_unverified') return NextResponse.json({error:'Sign-in verification is not configured.'},{status:503});
     const id=randomUUID(),code=String(randomInt(0,1000000)).padStart(6,'0'),admin=authClient(true);
+    // Enrolled administrators use device verification, never the customer email-code path.
+    const registered=await admin.from('horizon_admin_passkeys').select('credential_id').eq('user_id',data.user.id).limit(1);
+    if(registered.error)throw registered.error;
+    if(registered.data.length)return NextResponse.json({adminPasskey:true},{headers:{'Cache-Control':'no-store'}});
     const started=await admin.rpc('horizon_start_login',{p_id:id,p_user:data.user.id,p_session:token.session_id,p_hash:hashCode(id,code),p_refresh:seal(data.session.refresh_token)});
     if(started.error) throw started.error;
     if(!started.data) return NextResponse.json({error:'Too many code requests. Try again in 15 minutes.'},{status:429});
