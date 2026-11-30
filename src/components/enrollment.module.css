@@ -8,3 +8,24 @@
 .sidebar .brand{color:#fff}.sideIntro h2,.panel h1{font-family:Georgia,serif;font-weight:400;letter-spacing:-.045em}.panel{border-radius:6px;box-shadow:none}.primary,.secondary,.field input{border-radius:3px}
 
 .field select{width:100%;min-width:0;border:1px solid #c8cec4;border-radius:10px;padding:13px 14px;background:#fff;color:var(--ink);line-height:1.35;font:inherit;font-size:15px;min-height:49px}.field select:focus-visible{outline:3px solid #49886e;outline-offset:2px}
+
+.verificationPanel .intro strong { overflow-wrap: anywhere; color: var(--ink); }
+.verificationPanel .codeInput {
+  max-width: 18rem;
+  font-family: ui-monospace, monospace;
+  font-size: 1.375rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .38em;
+}
+.restartLink {
+  margin-top: 1.25rem;
+  padding: .4rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--blue);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  cursor: pointer;
+}
+.restartLink:disabled { opacity: .65; cursor: default; }

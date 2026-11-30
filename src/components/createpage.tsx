@@ -29,7 +29,7 @@ export default function CreatePage({registrationOpen=false}:{registrationOpen?:b
  }
  async function submit(e:FormEvent){e.preventDefault();if(busy)return;const problem=validate(step);if(problem){setError(problem);return;}if(step<lastStep){go(step+1);return;}
   if(!registrationOpen){setError('Registration is not currently open.');return;}
-  setBusy(true);setError('');try{const r=await registerProfile(form);if(r.error){setError(r.error);return;}if(r.confirmationRequired)setVerificationEmail(form.email.trim());else setMessage('Your profile has been submitted. Sign in to view its status.');setForm({...empty});setEmployment('');setTaxTools('');}catch{setError('Registration could not be completed. Please try again.');}finally{setBusy(false);}
+  setBusy(true);setError('');try{const r=await registerProfile(form);if(r.error){setError(r.error);return;}if(r.confirmationRequired){setVerificationEmail(form.email.trim());if(!r.delivered)setError('We could not send the email. Wait a minute, then select Resend code.');}setForm({...empty});setEmployment('');setTaxTools('');}catch{setError('Registration could not be completed. Please try again.');}finally{setBusy(false);}
  }
  async function confirmEmail(event: FormEvent<HTMLFormElement>) {
   event.preventDefault();
@@ -57,7 +57,7 @@ export default function CreatePage({registrationOpen=false}:{registrationOpen?:b
   try {
     const result = await resendRegistrationEmail(verificationEmail);
     if (result.error) setError(result.error);
-    else setCodeNotice('A new code was requested.');
+    else setCodeNotice('Verification email sent.');
   } catch {
     setError('Could not resend the code. Try again.');
   } finally {
@@ -68,18 +68,20 @@ export default function CreatePage({registrationOpen=false}:{registrationOpen?:b
  return <div className={styles.enrollment}>
  <aside className={styles.sidebar}><EditorialWordmark className={styles.brand}/><div className={styles.sideIntro}><h2>Create your profile</h2></div><nav aria-label="Registration steps"><ol className={styles.steps}>{steps.map((s,i)=><li key={s.title}><button type="button" disabled={busy||!!message||!!verificationEmail||i>step} aria-current={i===step?'step':undefined} onClick={()=>go(i)} className={styles.step+' '+(i===step?styles.active:'')}><span className={styles.stepIcon+' '+(i<step?styles.done:'')}>{i<step?<Check size={16}/>:<s.icon size={17}/>}</span><strong>{s.title}</strong></button></li>)}</ol></nav></aside>
  <main className={styles.main}><header className={styles.top}><span><LockKeyhole size={16}/> Registration</span><Link href="/login">Already registered? <strong>Sign in</strong></Link></header><div className={styles.body}>
- {!registrationOpen?<section className={styles.panel}><h1>Registration is not currently open</h1><p className={styles.intro}>Existing members can sign in.</p><Link className={styles.primary} href="/login">Sign in <ArrowRight size={18}/></Link></section>:verificationEmail?<section className={styles.panel}>
+ {!registrationOpen?<section className={styles.panel}><h1>Registration is not currently open</h1><p className={styles.intro}>Existing members can sign in.</p><Link className={styles.primary} href="/login">Sign in <ArrowRight size={18}/></Link></section>:verificationEmail?<section className={`${styles.panel} ${styles.verificationPanel}`}>
+ <div className={styles.sectionIcon}><Mail size={25}/></div>
  <h1>Verify your email</h1>
- <p className={styles.intro}>Check {verificationEmail} for your confirmation email. Enter the six-digit code below, or follow the confirmation link if your email includes one.</p>
+ <p className={styles.intro}>Enter the six-digit code sent to <strong>{verificationEmail}</strong>.</p>
  <form onSubmit={confirmEmail}>
-  <label className={styles.field}>Verification code<input required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} disabled={busy} value={code} onChange={event=>setCode(event.target.value.replace(/\D/g,''))}/></label>
+  <label className={styles.field}>Verification code<input className={styles.codeInput} required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} disabled={busy} value={code} onChange={event=>setCode(event.target.value.replace(/\D/g,''))}/></label>
   {error&&<div className={styles.error} role="alert">{error}</div>}
   {codeNotice&&<p className={styles.intro} role="status">{codeNotice}</p>}
   <div className={styles.actions}>
    <button className={styles.secondary} type="button" disabled={busy} onClick={resendCode}>Resend code</button>
-   <button className={styles.primary} type="submit" disabled={busy}>Verify email <ArrowRight size={18}/></button>
+   <button className={styles.primary} type="submit" disabled={busy}>{busy?'Please wait…':'Verify email'} <ArrowRight size={18}/></button>
   </div>
  </form>
+ <button className={styles.restartLink} type="button" disabled={busy} onClick={()=>{setVerificationEmail('');setCode('');setCodeNotice('');go(0);}}>Start registration again</button>
  </section>:message?<section className={styles.panel}><div className={styles.successIcon}><CheckCircle2 size={35}/></div><h1>Profile submitted</h1><p role="status" className={styles.intro}>{message}</p><Link className={styles.primary} href="/login">Continue to sign in <ArrowRight size={18}/></Link></section>:<>
  <div className={styles.progressLine}><span>STEP {step+1} OF {steps.length}</span><span>{progress}%</span></div><div className={styles.progress} role="progressbar" aria-label="Registration progress" aria-valuenow={step+1} aria-valuemin={0} aria-valuemax={steps.length}><span style={{width:progress+'%'}}/></div>
  <section className={styles.panel}><div className={styles.sectionIcon}><Icon size={25}/></div><h1 ref={heading} tabIndex={-1}>{steps[step].title}</h1><form onSubmit={submit}><fieldset className={styles.stepFields} disabled={busy}>
@@ -89,6 +91,6 @@ export default function CreatePage({registrationOpen=false}:{registrationOpen?:b
  {step===3&&<><p className={styles.intro}>Choose a tax-related workspace topic, if useful. Do not enter tax identification numbers or other personal tax details.</p><label className={styles.field}>Tax tools<select value={taxTools} onChange={e=>setTaxTools(e.target.value)}><option value="">Skip this step</option><option value="calendar">Tax calendar</option><option value="records">Expense organization</option><option value="planning">Tax planning overview</option><option value="general">General resources</option></select></label><p className={styles.hint}>This preference is not submitted or saved.</p></>}
  {step===4&&<><label className={styles.field}>Password<div className={styles.passwordField}><input type={show?'text':'password'} autoComplete="new-password" required minLength={15} value={form.password} onChange={e=>set('password',e.target.value)}/><button type="button" aria-label={show?'Hide password':'Show password'} onClick={()=>setShow(v=>!v)}>{show?<EyeOff size={19}/>:<Eye size={19}/>}</button></div></label><p className={styles.passwordHint}>At least 15 characters; use a unique password.</p><label className={styles.field}>Confirm password<input type={show?'text':'password'} autoComplete="new-password" required value={form.confirmation} onChange={e=>set('confirmation',e.target.value)}/></label></>}
  {step===5&&<><dl className={styles.facts}>{[['Name',form.first+' '+form.last],['Email',form.email],['Phone',form.phone||'Not provided'],['Country',form.country],['Preference',form.product]].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl><label className={styles.checkRow}><input type="checkbox" required checked={form.acknowledged} onChange={e=>set('acknowledged',e.target.checked)}/><span>I confirm that my profile details are correct.</span></label></>}
- </fieldset>{error&&<div className={styles.error} role="alert">{error}</div>}<div className={styles.actions}>{step>0?<button className={styles.secondary} type="button" disabled={busy} onClick={()=>go(step-1)}><ArrowLeft size={18}/> Back</button>:<Link className={styles.secondary} href="/"><ArrowLeft size={18}/> Exit</Link>}<button className={styles.primary} disabled={busy} type="submit">{busy?'Submitting…':step===lastStep?'Create profile':'Continue'} {busy?<Loader2 className={styles.spin} size={18}/>:<ArrowRight size={18}/>}</button></div></form></section></>}
+ </fieldset>{error&&<div className={styles.error} role="alert">{error}</div>}<div className={styles.actions}>{step>0?<button className={styles.secondary} type="button" disabled={busy} onClick={()=>go(step-1)}><ArrowLeft size={18}/> Back</button>:<Link className={styles.secondary} href="/"><ArrowLeft size={18}/> Exit</Link>}<button className={styles.primary} disabled={busy} type="submit">{busy?'Submitting…':step===lastStep?'Send verification code':'Continue'} {busy?<Loader2 className={styles.spin} size={18}/>:<ArrowRight size={18}/>}</button></div></form></section></>}
  <footer className={styles.footer}>Horizon</footer></div></main></div>;
 }
