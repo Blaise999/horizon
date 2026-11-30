@@ -70,7 +70,7 @@ export default function CreatePage({registrationOpen=false}:{registrationOpen?:b
  <main className={styles.main}><header className={styles.top}><span><LockKeyhole size={16}/> Registration</span><Link href="/login">Already registered? <strong>Sign in</strong></Link></header><div className={styles.body}>
  {!registrationOpen?<section className={styles.panel}><h1>Registration is not currently open</h1><p className={styles.intro}>Existing members can sign in.</p><Link className={styles.primary} href="/login">Sign in <ArrowRight size={18}/></Link></section>:verificationEmail?<section className={styles.panel}>
  <h1>Verify your email</h1>
- <p className={styles.intro}>Enter the six-digit code sent to {verificationEmail}.</p>
+ <p className={styles.intro}>Check {verificationEmail} for your confirmation email. Enter the six-digit code below, or follow the confirmation link if your email includes one.</p>
  <form onSubmit={confirmEmail}>
   <label className={styles.field}>Verification code<input required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} disabled={busy} value={code} onChange={event=>setCode(event.target.value.replace(/\D/g,''))}/></label>
   {error&&<div className={styles.error} role="alert">{error}</div>}
