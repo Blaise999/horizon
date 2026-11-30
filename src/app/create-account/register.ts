@@ -42,7 +42,7 @@ export async function registerProfile(form: Registration) {
       password: form.password,
       options: { data: { ...customerMetadata(form), referral_code: form.referral?.trim() || '' } },
     });
-    const code = result.data?.properties.email_otp;
+    const code = result.data?.properties?.email_otp;
     if (result.error || !code || !/^\d{6}$/.test(code)) return { error: genericSignupError };
 
     const jar = await cookies();
