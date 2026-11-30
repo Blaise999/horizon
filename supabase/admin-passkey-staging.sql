@@ -35,7 +35,7 @@ returns text language plpgsql security invoker set search_path='' as $$
 declare c public.horizon_login_challenges%rowtype;
 begin
  select * into c from public.horizon_login_challenges where id=p_id for update;
- if not found or c.auth_method<>'passkey' or c.webauthn_challenge is distinct from p_challenge or c.verified_at is not null or c.expires_at<=now() or c.attempts>=5 then return null; end if;
+ if not found or c.auth_method<>'passkey' or c.webauthn_challenge is distinct from p_challenge or c.verified_at is not null or c.expires_at<=now() or c.attempts>5 then return null; end if;
  if not exists(select 1 from public.profiles where id=c.user_id and role='admin') then return null; end if;
  update public.horizon_admin_passkeys set counter=p_new_counter where credential_id=p_credential and user_id=c.user_id and counter=p_old_counter and p_new_counter>=p_old_counter;
  if not found then return null; end if;
