@@ -140,10 +140,10 @@
   background: center/cover;
 }
 .hz .gig {
-  background-image: url("/horizon-home/1492684223066-81342ee5ff30.jpg");
+  background-image: url("https://images.pexels.com/photos/12953625/pexels-photo-12953625.jpeg?auto=compress&cs=tinysrgb&w=1600");
 }
 .hz .sea {
-  background-image: url("/horizon-home/1518837695005-2083093ee35b.jpg");
+  background-image: url("https://images.pexels.com/photos/36729683/pexels-photo-36729683.jpeg?auto=compress&cs=tinysrgb&w=1600");
 }
 .hz .switch {
   margin: 25px 0 36px;
@@ -382,7 +382,7 @@
   align-items: end;
   min-height: clamp(670px, 95svh, 1040px);
   padding: 130px var(--edge) clamp(76px, 10vh, 136px);
-  background: #0a1017 url("/horizon-home/office.jpg") center/cover;
+  background: #0a1017 url("https://images.pexels.com/photos/11344562/pexels-photo-11344562.jpeg?auto=compress&cs=tinysrgb&w=1600") center/cover;
 }
 .hz .cover video,
 .hz .cover:after {
@@ -401,15 +401,7 @@
     linear-gradient(90deg, #050a10c9, transparent 85%),
     linear-gradient(#03070a55, transparent 30%, #07090c77 64%, #08090b);
 }
-.hz .motion {
-  position: absolute;
-  right: var(--edge);
-  bottom: 44px;
-  padding: 14px;
-  border: 1px solid #fff8;
-  border-radius: 50%;
-  background: #0006;
-}
+
 .hz .drop {
   width: 265px;
 }
@@ -483,11 +475,9 @@
     );
   }
   .hz .cover h1 {
-    font-size: 15vw;
+    font-size: 13vw;
   }
-  .hz .motion {
-    bottom: 73px;
-  }
+  
   .hz .scene.cards {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -510,3 +500,16 @@
     transition: none;
   }
 }
+
+.hz .cover h1 {font-size:clamp(2rem,10.7vw,8rem);line-height:.98}
+body:has(.hz-film[open]){overflow:hidden}
+.hz .hz-film{position:fixed;inset:0;margin:0;padding:0;border:0;max-width:none;max-height:none;width:100%;height:100%;overflow:hidden;background:#08141f;color:#fff;animation:hzOut .65s 7.1s both}
+.hz .hz-film::backdrop{background:transparent}
+.hz .hz-film video{z-index:0;animation:hzFade 1.35s 3.2s both}
+.hz-film .hz-title{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px;animation:hzRise .95s 4s both;pointer-events:none}
+.hz-film .hz-title>:first-child{transform:scale(1.35)}
+.hz-film .hz-title > span{font:italic clamp(22px,3vw,40px) Georgia,serif;animation:hzRise .9s 5.1s both}
+.hz .hz-film button{position:absolute;bottom:max(32px,env(safe-area-inset-bottom));right:6vw;border:1px solid #ffffff80;border-radius:30px;background:#08141fcc;color:white;padding:11px 19px}
+@keyframes hzRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes hzOut{from{opacity:1}to{opacity:0}}
+@keyframes hzFade{from{opacity:1}to{opacity:.12}}
