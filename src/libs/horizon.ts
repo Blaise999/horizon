@@ -16,10 +16,10 @@ export type Transfer = {
 };
 export type Transaction = {
   id: string; user_id: string; account_kind: string; amount: number;
-  description: string; category: string; transfer_id: string | null; created_at: string;
+  description: string; category: string; incoming_transfer_id?: string|null; transfer_id: string | null; created_at: string;
   status: "pending" | "posted" | "rejected"; posted_at: string | null;
 };
-export type Notice = {ticket_id?:string|null; id: string; title: string; message: string; read_at: string | null; created_at: string };
+export type Notice = {transfer_id?:string|null; ticket_id?:string|null; id: string; title: string; message: string; read_at: string | null; created_at: string };
 
 export async function currentProfile(): Promise<Profile> {
   const client = supabase();
@@ -106,11 +106,17 @@ export async function getAdminData() {
     client.from("transactions").select("*").order("created_at",{ ascending:false }).limit(500),
     client.from("admin_audit").select("*").order("created_at",{ ascending:false }).limit(100),
   ]);
+  const transferRows=throwOnError(transfers) as Transfer[];
+  const focused = typeof window==="undefined" ? null : new URLSearchParams(window.location.search).get("transfer");
+  if(focused && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(focused) && !transferRows.some(t=>t.id===focused)){
+    const extra=await client.from("transfers").select("*").eq("id",focused).maybeSingle();
+    if(extra.data) transferRows.push(extra.data as Transfer);
+  }
   return {
     me,
     profiles: throwOnError(profiles) as Profile[],
     accounts: throwOnError(accounts) as Account[],
-    transfers: throwOnError(transfers) as Transfer[],
+    transfers: transferRows,
     transactions: throwOnError(transactions) as Transaction[],
     audit: throwOnError(audit) as { id:string; admin_id:string; action:string; target_id:string | null; details: Record<string,unknown>;created_at:string }[],
   };

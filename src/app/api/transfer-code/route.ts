@@ -1,7 +1,7 @@
 import {workspaceMail} from "@/libs/workspace-mail";
 import { randomInt, createHash } from 'node:crypto';
 import { authClient, claims } from '@/libs/auth-server';
-import { validateDraft, isAsset, networks, railLabel, type TransferDraft } from '@/libs/transfer-engine';
+import { validateDraft, opposite, isAsset, networks, railLabel, type TransferDraft } from '@/libs/transfer-engine';
 const fail = (error:string,status:number) => Response.json({error},{status});
 export async function POST(request:Request) {
  try {
@@ -17,6 +17,10 @@ export async function POST(request:Request) {
   const raw=await request.json().catch(()=>null);
   const invalid=validateDraft(raw);if(invalid)return fail(invalid,400);
   const draft=raw as TransferDraft;
+  if(draft.rail==='internal'){
+    const destination=await db.from('accounts').select('id').eq('user_id',user.id).eq('kind',opposite(draft.account)).maybeSingle();
+    if(destination.error||!destination.data)return fail('Both checking and savings ledgers are required.',400);
+  }
   const details=draft.rail==='crypto'&&isAsset(draft.asset)?{asset:draft.asset,network:networks[draft.asset]}:{};
   const code=randomInt(1000000).toString().padStart(6,'0');
   const verifier=createHash('sha256').update(`${user.id}:${session.session_id}:${code}`).digest('hex');

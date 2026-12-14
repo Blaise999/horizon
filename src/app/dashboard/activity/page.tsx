@@ -7,6 +7,7 @@ import { Shell, Empty, usd, shortDate, Status } from "@/components/dashboard/She
 
 import { useWorkspaceProfile } from "@/components/dashboard/useWorkspaceProfile";
 import { supabase } from "@/libs/supabase";
+import {railLabel} from "@/libs/transfer-engine";
 import type { Transaction,Transfer } from "@/libs/horizon";
 const PAGE_SIZE=25;
 type AccountFilter="all"|"checking"|"savings";
@@ -30,27 +31,27 @@ export default function ActivityPage(){
  let q=supabase().from("transfers").select("*",{count:"exact"}).eq("user_id",profile.id)
  if(account!=="all")q=q.eq("from_account",account)
  const term=query.replace(/[^\p{L}\p{N} -]/gu," ").trim()
- if(term)q=q.or("beneficiary.ilike.*"+term+"*,rail.ilike.*"+term+"*")
+ if(term)q=q.or("beneficiary.ilike.*"+term+"*,rail.ilike.*"+term+"*,details->>asset.ilike.*"+term+"*,details->>network.ilike.*"+term+"*")
  if(start)q=q.gte("created_at",start+"T00:00:00Z")
  if(end)q=q.lte("created_at",end+"T23:59:59.999Z")
  const result=await q.order("created_at",{ascending:false}).order("id").range(page*PAGE_SIZE,(page+1)*PAGE_SIZE-1)
  if(result.error)throw result.error
- if(live){setTransfers(result.data||[]);setLedger({rows:[],total:result.count??0,owner:profile.id})}
+ if(live){setLedgerError("");setTransfers(result.data||[]);setLedger({rows:[],total:result.count??0,owner:profile.id})}
  return
  }
- let req=supabase().from("transactions").select("id,user_id,account_kind,amount,description,category,transfer_id,created_at,status,posted_at",{count:"exact"}).eq("user_id",profile.id);
+ let req=supabase().from("transactions").select("id,user_id,account_kind,amount,description,category,transfer_id,incoming_transfer_id,created_at,status,posted_at",{count:"exact"}).eq("user_id",profile.id);
        if(account!=="all")req=req.eq("account_kind",account);
        if(query)req=req.ilike("description",`%${query.replace(/[\\%_]/g,"\\$&")}%`);
        if(start)req=req.gte("created_at",`${start}T00:00:00.000Z`);
        if(end)req=req.lte("created_at",`${end}T23:59:59.999Z`);
        const result=await req.order("created_at",{ascending:false}).order("id",{ascending:false}).range(page*PAGE_SIZE,page*PAGE_SIZE+PAGE_SIZE-1);
        if(result.error)throw result.error;
-       if(live)setLedger({rows:(result.data||[]) as Transaction[],total:result.count??0,owner:profile.id});
+       if(live){setLedgerError("");setLedger({rows:(result.data||[]) as Transaction[],total:result.count??0,owner:profile.id});}
      }catch{if(live)setLedgerError("Could not retrieve ledger entries. Refresh to try again.")}
      finally{if(live)setLoading(false)}
    };void fetchRows();const timer=setInterval(()=>{if(!document.hidden)void fetchRows()},15000);return()=>{live=false;clearInterval(timer)};
  },[profile?.id,tab,account,query,start,end,page,revision,invalidDates]);
- const rows=useMemo<Row[]>(()=>tab==="transactions"?(ledger?.owner===profile?.id?ledger?.rows||[]:[]).map(t=>({id:t.id,created_at:t.created_at,label:t.description,amount:Number(t.amount),kind:t.account_kind,status:t.status,type:"transaction",detail:t.category,transferId:t.transfer_id})):(ledger?.owner===profile?.id?transfers:[]).map(t=>({id:t.id,created_at:t.created_at,rail:t.rail,asset:t.details?.asset,label:`${t.rail.toUpperCase()} · ${t.beneficiary}`,amount:Number(t.amount),kind:t.from_account,status:t.status,type:"transfer",detail:t.note||"No note supplied",transferId:t.id})),[tab,ledger,profile?.id,transfers]);
+ const rows=useMemo<Row[]>(()=>tab==="transactions"?(ledger?.owner===profile?.id?ledger?.rows||[]:[]).map(t=>({id:t.id,created_at:t.created_at,label:t.description,amount:Number(t.amount),kind:t.account_kind,status:t.status,type:"transaction",detail:t.category,transferId:t.transfer_id??t.incoming_transfer_id??null})):(ledger?.owner===profile?.id?transfers:[]).map(t=>({id:t.id,created_at:t.created_at,rail:t.rail,asset:t.details?.asset,label:`${railLabel(t.rail)}${t.rail==="crypto"?" · "+String(t.details?.asset||"")+" / "+String(t.details?.network||""):""} · ${t.beneficiary}`,amount:Number(t.amount),kind:t.from_account,status:t.status,type:"transfer",detail:t.note||"No note supplied",transferId:t.id})),[tab,ledger,profile?.id,transfers]);
  const working=loading;
  const count=ledger?.total;
  return <Shell title="Account activity" subtitle="Review ledger entries and separately track internal transfer requests.">

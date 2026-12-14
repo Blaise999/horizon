@@ -40,6 +40,13 @@ function Desk({ admin, locked }: { admin: boolean; locked: boolean }) {
     [error, setError] = useState(""),
     [limit, setLimit] = useState(15);
   const version = useRef(0);
+  const [history,setHistory] = useState(50);
+  const [loadError,setLoadError] = useState("");
+  const log = useRef<HTMLDivElement>(null);
+  const newest = thread[thread.length-1]?.id;
+  useEffect(()=>{
+    if(log.current && newest) log.current.scrollTop=log.current.scrollHeight;
+  },[newest]);
   useEffect(() => {
     setId(new URLSearchParams(location.search).get("ticket") || "");
   }, []);
@@ -64,31 +71,46 @@ function Desk({ admin, locked }: { admin: boolean; locked: boolean }) {
               .select("*")
               .eq("ticket_id", id)
               .order("created_at", { ascending: false })
-              .limit(250)
+              .order("id",{ascending:false})
+              .limit(history+1)
           : null,
       ]);
       if (n !== version.current) return;
-      setList(throwOnError(rows) as Ticket[]);
-      setTicket(current ? (throwOnError(current) as Ticket) : null);
-      setThread(replies ? (throwOnError(replies) as Post[]).reverse() : []);
+      const nextList=throwOnError(rows) as Ticket[];
+      const nextTicket=current ? (throwOnError(current) as Ticket) : null;
+      const nextThread=replies ? (throwOnError(replies) as Post[]).reverse() : [];
+      setLoadError("");
+      setList(nextList);
+      setTicket(nextTicket);
+      setThread(nextThread);
     } catch {
       if (n === version.current)
-        setError("Support records could not load. Refresh to retry.");
+        setLoadError("Support records could not load. Refresh to retry.");
     }
-  }, [filter, id, limit]);
+  }, [filter, id, limit, history]);
   useEffect(() => {
     void load();
     const timer = setInterval(() => {
       if (!document.hidden) void load();
-    }, 15000);
+    }, id ? 4000 : 12000);
+    const sync=()=>void load();
+    window.addEventListener("focus",sync);
     return () => {
       version.current++;
+      window.removeEventListener("focus",sync);
       clearInterval(timer);
     };
   }, [load]);
   function select(next: string) {
     version.current++;
+    const url=new URL(window.location.href);
+    if(next)url.searchParams.set("ticket",next);
+    else url.searchParams.delete("ticket");
+    url.searchParams.delete("transfer");
+    window.history.replaceState(window.history.state,"",url);
     setId(next);
+    setHistory(50);
+    setLoadError("");
     setTicket(null);
     setThread([]);
     setError("");
@@ -110,7 +132,7 @@ function Desk({ admin, locked }: { admin: boolean; locked: boolean }) {
       setBody("");
       setSubject("");
       setFilter("all");
-      if (result !== id) setId(result);
+      if (result !== id) select(result);
       else await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not save ticket.");
@@ -138,10 +160,10 @@ function Desk({ admin, locked }: { admin: boolean; locked: boolean }) {
         </button>
       </div>
       <p className="hd-muted">
-        Use this thread for workspace questions. Never include passwords, codes,
+        {admin?"Only conversations assigned to your desk appear here.":"Your messages go to the admin assigned to your profile."} Never include passwords, codes,
         payment details or ID documents.
       </p>
-      {error && <p role="alert">{error}</p>}
+      {(error||loadError) && <p role="alert">{error||loadError}</p>}
       <div className="hd-ticket-grid">
         <div>
           <label className="hd-field">
@@ -183,13 +205,14 @@ function Desk({ admin, locked }: { admin: boolean; locked: boolean }) {
                 {ticket.status} · #{ticket.id.slice(0, 8)}{" "}
                 {admin && " · Customer " + ticket.user_id.slice(0, 8)}
               </p>
-              <div className="hd-thread">
-                {thread.map((p) => (
-                  <article key={p.id}>
+              {thread.length>history&&<button className="hd-filter" onClick={()=>setHistory(n=>n+50)}>Earlier messages</button>}
+              <div className="hd-thread" ref={log} role="log" aria-label="Support conversation" aria-live="polite">
+                {thread.slice(-history).map((p) => (
+                  <article key={p.id} className={admin===p.by_staff?"hd-mine":""}>
                     <strong>
-                      {p.by_staff ? "Horizon support" : "Customer"}
+                      {admin===p.by_staff?"You":p.by_staff?"Assigned support team":"Customer"}
                     </strong>{" "}
-                    · {shortDate(p.created_at)}
+                    · <time dateTime={p.created_at}>{shortDate(p.created_at)} · {new Date(p.created_at).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}</time>
                     <p>{p.body}</p>
                   </article>
                 ))}
@@ -226,7 +249,7 @@ function Desk({ admin, locked }: { admin: boolean; locked: boolean }) {
                       required
                       minLength={3}
                       maxLength={120}
-                      value={subject}
+                      disabled={busy} value={subject}
                       onChange={(e) => setSubject(e.target.value)}
                     />
                   </label>
@@ -237,7 +260,7 @@ function Desk({ admin, locked }: { admin: boolean; locked: boolean }) {
                     required
                     rows={4}
                     maxLength={2000}
-                    value={body}
+                    disabled={busy} value={body}
                     onChange={(e) => setBody(e.target.value)}
                   />
                 </label>

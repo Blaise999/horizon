@@ -18,6 +18,20 @@ export default function BalanceEditor({
     [note, setNote] = useState("");
   const account = accounts.find((a) => a.id === id) || accounts[0];
   if (!account) return <p>No approved ledger account.</p>;
+  const other = account.kind==="checking"?"savings":"checking";
+  async function enableLedger(userId:string) {
+    if (busy || !window.confirm("Add a simulated "+other+" ledger with a zero balance for this customer?")) return;
+    setBusy(true);
+    setNote("");
+    try {
+      const result=await supabase().rpc("horizon_enable_second_ledger",{p_user:userId});
+      if(result.error) throw new Error(result.error.message);
+      await refresh();
+      setNote("Both simulated ledgers are now available.");
+    } catch (e) {
+      setNote(e instanceof Error?e.message:"Could not enable the second ledger.");
+    } finally {setBusy(false);}
+  }
   const old = Number(account.balance),
     value = Number(amount);
   const target =
@@ -74,6 +88,9 @@ export default function BalanceEditor({
         }
       }}
     >
+      {accounts.length===1&&<button type="button" className="hd-btn hd-btn-light" disabled={busy} onClick={()=>void enableLedger(account.user_id)}>
+        Enable {other} ledger for internal transfers
+      </button>}
       <label className="hd-field">
         Ledger account
         <select

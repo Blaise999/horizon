@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, useCallback } from "react";
-import Link from "next/link";
-import { Shell, shortDate } from "@/components/dashboard/Shell";
+
+import { Shell, shortDate, NoticeLink } from "@/components/dashboard/Shell";
 import { useWorkspaceProfile } from "@/components/dashboard/useWorkspaceProfile";
 import { supabase, throwOnError } from "@/libs/supabase";
 import { markRead, type Notice } from "@/libs/horizon";
@@ -70,6 +70,7 @@ function Inbox({
       setError("Could not load messages.");
       return;
     }
+    setError("");
     setItems(result.data || []);
     setTotal(result.count || 0);
     if (page && result.data.length === 0) setPage(page - 1);
@@ -80,10 +81,12 @@ function Inbox({
       if (!document.hidden) void load();
     };
     const timer = setInterval(sync, 15000);
+    window.addEventListener("focus", sync);
     window.addEventListener("horizon:inbox-changed", sync);
     return () => {
       version.current++;
       clearInterval(timer);
+      window.removeEventListener("focus", sync);
       window.removeEventListener("horizon:inbox-changed", sync);
     };
   }, [load]);
@@ -155,19 +158,7 @@ function Inbox({
             </strong>
             <p>{n.message}</p>
             <small>{shortDate(n.created_at)}</small>
-            {n.ticket_id && (
-              <Link
-                className="hd-link"
-                href={
-                  (admin ? "/Admin" : "/dashboard/support") +
-                  "?ticket=" +
-                  n.ticket_id
-                }
-              >
-                {" "}
-                · View ticket
-              </Link>
-            )}
+            <NoticeLink notice={n} admin={admin}/>
           </div>
           {!n.read_at && !locked && (
             <button
