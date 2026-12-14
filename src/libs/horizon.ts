@@ -3,7 +3,7 @@ import { supabase, throwOnError } from "./supabase";
 import type { TransferDraft } from "./transfer-engine";
 
 export type Profile = {
-  id: string; email: string; first_name: string; last_name: string; phone: string;
+  id: string; email: string; date_of_birth?: string; first_name: string; last_name: string; phone: string;
   application_status: "pending" | "approved" | "rejected"; requested_product: "checking" | "savings";
   view_only?: boolean; access_reason?:string|null;access_event?:string|null; role: "user" | "admin"; avatar_url: string | null; onboarding_complete: boolean;
   preferences: Record<string, unknown>; created_at: string;
@@ -32,7 +32,12 @@ export async function currentProfile(): Promise<Profile> {
   const { data: session, error: sessionErr } = await client.auth.getUser();
   if (sessionErr || !session.user) throw new Error("Please sign in to continue.");
   const profile = throwOnError(await client.from("profiles").select("*").eq("id", session.user.id).single());
-  return profile as Profile;
+  const birth = session.user.user_metadata?.date_of_birth;
+  return {
+    ...(profile as Profile),
+    email: session.user.email || (profile as Profile).email,
+    date_of_birth: typeof birth === "string" ? birth : "",
+  };
 }
 export function profileDestination(profile: Profile) {
   return profile.role === "admin" ? "/Admin" : profile.view_only || profile.application_status !== "approved" || profile.onboarding_complete ? "/dashboard/dashboard" : "/dashboard/onboarding";
