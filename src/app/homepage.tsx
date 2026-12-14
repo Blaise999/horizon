@@ -264,19 +264,18 @@ function FinanceNews() {
   );
 }
 const stories = [
-  ["Maya", "First-time homebuyer", "I kept looking at the listing price. Switching between 15 and 30 years finally gave me a monthly number I could compare with my rent."],
-  ["Andre", "Freelance photographer", "My editing software renews every year. I like having one card for subscriptions so I know where to look when a charge shows up."],
-  ["Jo", "Graduate student", "I tried saving $75 a month for a $600 move. Eight months felt a lot more concrete than ‘sometime next year.’"],
+  ["Maya", "First-time homebuyer", "Maya wants to know how buying a home would change her monthly budget. She compares payments on 15-year and 30-year mortgages, then adds taxes and insurance before comparing the total with her rent."],
+  ["Andre", "Freelance photographer", "Andre pays for photo editing software once a year and cloud storage every month. He keeps both subscriptions on one virtual card so he can spot renewals between shoots."],
+  ["Jo", "Graduate student", "Jo needs $600 for a move before the next semester. At $75 a month, it’ll take eight months. With six months left on the lease, Jo tries $100 a month in the savings planner."],
 ];
 
 function CustomerStories() {
   const [index, setIndex] = useState(0);
-  const [name, role, quote] = stories[index];
+  const [name, role, story] = stories[index];
   return (
     <section id="stories" className="scene">
       <div>
-        <small>Fictional customer stories</small>
-        <h2>In their words.</h2>
+        <h2>Customer stories</h2>
         <div className="voices">
           {stories.map(([person], i) => (
             <button key={person} aria-pressed={index === i} onClick={() => setIndex(i)}>{person}</button>
@@ -285,7 +284,7 @@ function CustomerStories() {
       </div>
       <div aria-live="polite">
         <figure key={name}>
-          <blockquote>“{quote}”</blockquote>
+          <div className="storyText">{story}</div>
           <figcaption>{name} · {role}</figcaption>
         </figure>
       </div>

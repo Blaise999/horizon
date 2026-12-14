@@ -522,8 +522,8 @@
 .voices {display:flex;flex-wrap:wrap;gap:10px;margin-top:36px}
 .hz .voices button {padding:11px 20px;border-radius:32px;border:1px solid #ffffff80}
 .hz .voices [aria-pressed=true] {background:white;color:#0b1836}
-#stories figure,#stories blockquote {margin:0}
-#stories blockquote {font:clamp(26px,2.5vw,44px)/1.18 Georgia,serif;letter-spacing:-.035em}
+#stories figure,#stories .storyText {margin:0}
+#stories .storyText {font:clamp(26px,2.5vw,44px)/1.18 Georgia,serif;letter-spacing:-.035em}
 #stories figcaption {margin-top:24px;color:#cfdeff}
 .fan {
   display:grid;
