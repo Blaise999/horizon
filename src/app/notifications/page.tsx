@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, useCallback } from "react";
 
-import { Shell, shortDate, NoticeLink } from "@/components/dashboard/Shell";
+import { Shell, shortDate, NoticeLink, noticeTitle, noticeCopy } from "@/components/dashboard/Shell";
 import { useWorkspaceProfile } from "@/components/dashboard/useWorkspaceProfile";
 import { supabase, throwOnError } from "@/libs/supabase";
 import { markRead, type Notice } from "@/libs/horizon";
@@ -154,9 +154,9 @@ function Inbox({
           <div style={{ overflowWrap: "anywhere" }}>
             <strong>
               {!n.read_at && "● "}
-              {n.title}
+              {noticeTitle(n.title)}
             </strong>
-            <p>{n.message}</p>
+            <p>{noticeCopy(n)}</p>
             <small>{shortDate(n.created_at)}</small>
             <NoticeLink notice={n} admin={admin}/>
           </div>

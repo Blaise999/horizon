@@ -143,10 +143,10 @@ function Desk({ admin, locked }: { admin: boolean; locked: boolean }) {
   return (
     <section className="hd-panel hd-panel-pad hd-desk">
       <div className="hd-section-tools">
-        <h2>{admin ? "Support queue" : "Support tickets"}</h2>
+        <h2>{admin ? "Support queue" : "Conversations"}</h2>
         {!admin && !locked && (
           <button className="hd-btn" disabled={busy} onClick={() => select("")}>
-            New ticket
+            New conversation
           </button>
         )}
         <button
@@ -160,7 +160,7 @@ function Desk({ admin, locked }: { admin: boolean; locked: boolean }) {
         </button>
       </div>
       <p className="hd-muted">
-        {admin?"Only conversations assigned to your desk appear here.":"Your messages go to the admin assigned to your profile."} Never include passwords, codes,
+        {admin?"Conversations from your assigned customers.":"Your assigned support team will reply here."} Never include passwords, codes,
         payment details or ID documents.
       </p>
       {(error||loadError) && <p role="alert">{error||loadError}</p>}
@@ -190,7 +190,7 @@ function Desk({ admin, locked }: { admin: boolean; locked: boolean }) {
               </small>
             </button>
           ))}
-          {!list.length && <p>No matching tickets.</p>}
+          {!list.length && <p>No matching conversations.</p>}
           {list.length > limit && (
             <button className="hd-filter" onClick={() => setLimit(limit + 15)}>
               Show more
@@ -226,13 +226,13 @@ function Desk({ admin, locked }: { admin: boolean; locked: boolean }) {
                   }
                 >
                   {ticket.status === "closed"
-                    ? "Reopen ticket"
-                    : "Close ticket"}
+                    ? "Reopen conversation"
+                    : "Close conversation"}
                 </button>
               )}
             </>
           )}
-          {admin && !id && <p>Select a ticket to review the conversation.</p>}
+          {admin && !id && <p>Select a conversation to view messages.</p>}
           {!locked &&
             ((ticket && ticket.status !== "closed") || (!id && !admin)) && (
               <form
@@ -270,7 +270,7 @@ function Desk({ admin, locked }: { admin: boolean; locked: boolean }) {
                     busy || !body.trim() || (!id && subject.trim().length < 3)
                   }
                 >
-                  {busy ? "Saving…" : id ? "Send reply" : "Create ticket"}
+                  {busy ? "Saving…" : id ? "Send reply" : "Send message"}
                 </button>
               </form>
             )}

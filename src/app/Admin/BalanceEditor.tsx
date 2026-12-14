@@ -17,19 +17,19 @@ export default function BalanceEditor({
     [busy, setBusy] = useState(false),
     [note, setNote] = useState("");
   const account = accounts.find((a) => a.id === id) || accounts[0];
-  if (!account) return <p>No approved ledger account.</p>;
+  if (!account) return <p>No approved account yet.</p>;
   const other = account.kind==="checking"?"savings":"checking";
   async function enableLedger(userId:string) {
-    if (busy || !window.confirm("Add a simulated "+other+" ledger with a zero balance for this customer?")) return;
+    if (busy || !window.confirm("Add a "+other+" account with a zero balance for this customer?")) return;
     setBusy(true);
     setNote("");
     try {
       const result=await supabase().rpc("horizon_enable_second_ledger",{p_user:userId});
       if(result.error) throw new Error(result.error.message);
       await refresh();
-      setNote("Both simulated ledgers are now available.");
+      setNote("Checking and savings are now available.");
     } catch (e) {
-      setNote(e instanceof Error?e.message:"Could not enable the second ledger.");
+      setNote(e instanceof Error?e.message:"Couldn’t enable the second account.");
     } finally {setBusy(false);}
   }
   const old = Number(account.balance),
@@ -53,7 +53,7 @@ export default function BalanceEditor({
           !valid ||
           busy ||
           !window.confirm(
-            account.kind + " ledger: " + usd(old) + " → " + usd(target) + "?",
+            account.kind + " balance: " + usd(old) + " → " + usd(target) + "?",
           )
         )
           return;
@@ -79,7 +79,7 @@ export default function BalanceEditor({
             );
           setAmount("");
           setReason("");
-          setNote("Adjustment posted to the internal ledger.");
+          setNote("Account balance updated.");
           await refresh();
         } catch (e) {
           setNote(e instanceof Error ? e.message : "Adjustment failed.");
@@ -89,10 +89,10 @@ export default function BalanceEditor({
       }}
     >
       {accounts.length===1&&<button type="button" className="hd-btn hd-btn-light" disabled={busy} onClick={()=>void enableLedger(account.user_id)}>
-        Enable {other} ledger for internal transfers
+        Enable {other} for transfers between accounts
       </button>}
       <label className="hd-field">
-        Ledger account
+        Account
         <select
           value={account.id}
           onChange={(e) => {
@@ -146,7 +146,7 @@ export default function BalanceEditor({
           : "Enter a valid change and a reason of at least five characters."}
       </output>
       <button disabled={busy || !valid} className="hd-btn">
-        Post adjustment
+        Update balance
       </button>
       <span role="status">{note}</span>
     </form>

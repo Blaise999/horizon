@@ -1,6 +1,6 @@
 /** Shared request-only rail catalogue and input validation. No settlement integration. */
 export const rails = [
- {id:'internal',label:'Between my ledgers'}, {id:'ach',label:'ACH / US bank'}, {id:'wire',label:'Bank wire'}, {id:'international',label:'International / SWIFT'},
+ {id:'internal',label:'Between my accounts'}, {id:'ach',label:'ACH / US bank'}, {id:'wire',label:'Bank wire'}, {id:'international',label:'International / SWIFT'},
  {id:'zelle',label:'Zelle'}, {id:'paypal',label:'PayPal'}, {id:'venmo',label:'Venmo'}, {id:'cashapp',label:'Cash App'},
  {id:'revolut',label:'Revolut'}, {id:'wise',label:'Wise'}, {id:'alipay',label:'Alipay'}, {id:'wechat',label:'WeChat Pay'},
  {id:'crypto',label:'Digital assets'}, {id:'billpay',label:'Bill payment'},
