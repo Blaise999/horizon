@@ -4,7 +4,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   ChevronDown,
-  Pause, Play, Menu,
+  Menu,
   X,
   Plus,
   Lock,
@@ -13,6 +13,8 @@ import {
 import Brand from "@/components/EditorialWordmark";
 import { login, enrollment } from "./horizon-content";
 import "./homepage.css";
+import { FinanceNews, CustomerStories } from "./LandingEditorial";
+import { LandingMotion } from "./LandingMotion";
 
 const sections = [
   [
@@ -36,7 +38,7 @@ const sections = [
     "Company",
     ["About Horizon", "#company"],
     ["Stamford address", "#address"],
-    ["Customer stories", "#stories"],
+    ["Across the U.S.", "#stories"],
     ["Finance Q&A", "#questions"],
   ],
 ] as const;
@@ -71,7 +73,7 @@ const faq = [
   ],
   [
     "What should I have ready?",
-    "The walkthrough uses a name you invent and a document checklist. Leave your ID, tax number and bank details out of the form.",
+    "For development applications, use fictional personal details, sample scans and a test inbox you control. Keep real IDs and financial information private.",
   ],
   [
     "Does the planner include interest?",
@@ -161,57 +163,6 @@ function Header() {
     </header>
   );
 }
-function MotionHero() {
-  const film = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(false);
-  useEffect(() => {
-    const video = film.current;
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    function sync() {
-      if (motion.matches) video?.pause();
-      else video?.play().catch(() => setPlaying(false));
-    }
-    sync();
-    motion.addEventListener("change", sync);
-    return () => motion.removeEventListener("change", sync);
-  }, []);
-  return (
-    <section className={"motionHero" + (playing ? " running" : "")}>
-      <video ref={film} muted loop playsInline preload="auto" aria-hidden="true"
-        src="/horizon-home/horizon.mp4" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
-      <div>
-        <h1>Money in<br/>motion.</h1>
-        <p>Manage everyday spending, try a virtual card and plan your first home with Horizon.</p>
-        <a className="pill" href="#checking">Compare accounts <ArrowRight size={18}/></a>
-      </div>
-      <div className="orbit" aria-hidden="true"
-        onPointerMove={event => {
-          if (!playing || event.pointerType === "touch") return;
-          const el = event.currentTarget;
-          const bounds = el.getBoundingClientRect();
-          const x = (event.clientX - bounds.left) / bounds.width;
-          const y = (event.clientY - bounds.top) / bounds.height;
-          el.style.setProperty("--tiltX", (0.5 - y) * 32 + "deg");
-          el.style.setProperty("--tiltY", (x - 0.5) * 42 + "deg");
-          el.style.setProperty("--shine", x * 100 + "% " + y * 100 + "%");
-        }}
-        onPointerLeave={event => {
-          for (const prop of ["--tiltX", "--tiltY", "--shine"]) event.currentTarget.style.removeProperty(prop);
-        }}>
-        <div className="fan">
-          <div className="backCard graphite" />
-          <div className="backCard sapphire" />
-        <div className="metal"><b>Horizon</b><i/><span>••••　2048</span><em>VIRTUAL</em></div>
-        </div>
-      </div>
-      <button className="playback" aria-label={playing ? "Pause motion" : "Play motion"}
-        onClick={() => playing ? film.current?.pause() : film.current?.play().catch(() => setPlaying(false))}>
-        {playing ? <Pause size={18}/> : <Play size={18}/>}
-      </button>
-    </section>
-  );
-}
-
 function Mortgage() {
   const [loan, setLoan] = useState(320000);
   const [rate, setRate] = useState(6);
@@ -244,63 +195,30 @@ function Mortgage() {
   );
 }
 
-function FinanceNews() {
-  return (
-    <section id="news" className="scene">
-      <div><small>December 2026</small><h2>U.S. finance news</h2></div>
-      <div>
-        <a href="https://www.bls.gov/news.release/archives/cpi_12102026.htm">
-          <i className="storyPhoto grocery" aria-hidden="true" />
-          <span>Dec 10 · Bureau of Labor Statistics</span>
-          U.S. consumer prices fell 0.1% in November, up 3.7% from a year earlier
-        </a>
-        <a href="https://www.bls.gov/news.release/archives/empsit_12042026.htm">
-          <i className="storyPhoto factory" aria-hidden="true" />
-          <span>Dec 4 · Bureau of Labor Statistics</span>
-          Payrolls barely changed in November as unemployment stood at 4.0%
-        </a>
-      </div>
-    </section>
-  );
-}
-const stories = [
-  ["Maya", "First-time homebuyer", "Maya wants to know how buying a home would change her monthly budget. She compares payments on 15-year and 30-year mortgages, then adds taxes and insurance before comparing the total with her rent."],
-  ["Andre", "Freelance photographer", "Andre pays for photo editing software once a year and cloud storage every month. He keeps both subscriptions on one virtual card so he can spot renewals between shoots."],
-  ["Jo", "Graduate student", "Jo needs $600 for a move before the next semester. At $75 a month, it’ll take eight months. With six months left on the lease, Jo tries $100 a month in the savings planner."],
-];
-
-function CustomerStories() {
-  const [index, setIndex] = useState(0);
-  const [name, role, story] = stories[index];
-  return (
-    <section id="stories" className="scene">
-      <div>
-        <h2>Customer stories</h2>
-        <div className="voices">
-          {stories.map(([person], i) => (
-            <button key={person} aria-pressed={index === i} onClick={() => setIndex(i)}>{person}</button>
-          ))}
-        </div>
-      </div>
-      <div aria-live="polite">
-        <figure key={name}>
-          <div className="storyText">{story}</div>
-          <figcaption>{name} · {role}</figcaption>
-        </figure>
-      </div>
-    </section>
-  );
-}
-
 function Cards() {
   const [frozen, setFrozen] = useState(false);
   return (
     <section id="cards" className="scene cards">
-      <div
-        className={"cardArt" + (frozen ? " frozen" : "")}
-        role="img"
-        aria-label="Ice blue and graphite Horizon virtual card designs"
-      />
+      <div className={"orbit"+(frozen?" iced":" running")} aria-hidden="true"
+        onPointerMove={event => {
+          if (frozen || event.pointerType === "touch") return;
+          const el = event.currentTarget;
+          const bounds = el.getBoundingClientRect();
+          const x = (event.clientX - bounds.left) / bounds.width;
+          const y = (event.clientY - bounds.top) / bounds.height;
+          el.style.setProperty("--tiltX", (0.5 - y) * 32 + "deg");
+          el.style.setProperty("--tiltY", (x - 0.5) * 42 + "deg");
+          el.style.setProperty("--shine", x * 100 + "% " + y * 100 + "%");
+        }}
+        onPointerLeave={event => {
+          for (const prop of ["--tiltX", "--tiltY", "--shine"]) event.currentTarget.style.removeProperty(prop);
+        }}>
+        <div className="fan">
+          <div className="backCard graphite" />
+          <div className="backCard sapphire" />
+        <div className="metal"><b>Horizon</b><i/><span>••••　2048</span><em>VIRTUAL</em></div>
+        </div>
+      </div>
       <div>
         <small>Virtual cards</small>
         <h2>A card just for subscriptions.</h2>
@@ -456,8 +374,7 @@ export default function Homepage() {
     <div className="hz">
       <Header />
       <main>
-        <MotionHero />
-        <Cards />{" "}
+        <LandingMotion />
         <section id="checking" className="scene compare">
           <div
             className={saving ? "shot sea" : "shot gig"}
@@ -497,6 +414,7 @@ export default function Homepage() {
             </a>
           </div>
         </section>
+        <Cards />
         <Transfers />
         <section id="transfers" className="scene flow">
           <div>
@@ -524,18 +442,19 @@ export default function Homepage() {
           </ol>
         </section>
         <Crypto />
+        <LandingMotion story />
         <Planner />
         <Mortgage />
         <FinanceNews />
         <CustomerStories />
         <section id="guide" className="guide">
           <small>Getting started</small>
-          <h2>Try the signup process.</h2>
+          <h2>How applications work.</h2>
           <p>
-            Choose checking or savings, enter a made-up name and country, then review the sample document checklist.
+            When development applications are open, submit a sample profile and document scans for administrator review. Approval creates a test profile.
           </p>
           <a className="pill" href={enrollment}>
-            Try sign-up <ArrowRight size={18} />
+            Check availability <ArrowRight size={18} />
           </a>
         </section>
         <section className="scene questions" id="questions">
