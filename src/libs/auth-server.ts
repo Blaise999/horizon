@@ -28,10 +28,10 @@ export function unseal(value: string) {
 export function claims(token: string): {session_id?:string;horizon_verified?:boolean;role?:string} {
   return JSON.parse(Buffer.from(token.split('.')[1],'base64url').toString('utf8'));
 }
-export async function sendAuthEmail(to:string,subject:string,text:string) {
+export async function sendAuthEmail(to:string,subject:string,text:string,keyId?:string) {
   const key=process.env.RESEND_API_KEY, from=process.env.HORIZON_AUTH_FROM_EMAIL;
   if(!key||!from) throw new Error('Authentication email is not configured.');
-  const result=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify({from,to:[to],...workspaceMail(subject,text)})});
+  const result=await fetch('https://api.resend.com/emails',{method:'POST',headers:{...(keyId?{'Idempotency-Key':keyId}:{}),Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify({from,to:[to],...workspaceMail(subject,text)})});
   if(!result.ok) throw new Error('Authentication email could not be sent.');
 }
 export const challengeCookie='horizon_login_challenge';

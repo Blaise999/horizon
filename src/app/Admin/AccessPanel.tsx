@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { supabase, throwOnError } from "@/libs/supabase";
+import { supabase } from "@/libs/supabase";
 import type { Profile } from "@/libs/horizon";
 export function AccessPanel({
   profile,
@@ -12,11 +12,16 @@ export function AccessPanel({
   const [reason, setReason] = useState(""),
     [busy, setBusy] = useState(false),
     [note, setNote] = useState("");
+  const [publicReason, setPublic] = useState("Account review in progress");
   const action = profile.view_only ? "Restore access" : "Make view-only";
-  async function run(email: boolean) {
+  async function run(email: boolean, retry = false) {
     if (
       !window.confirm(
-        (email ? "Send an unread-message reminder" : action) +
+        (retry
+          ? "Retry status email"
+          : email
+            ? "Send an unread-message reminder"
+            : action) +
           " · " +
           profile.email +
           "?",
@@ -42,14 +47,30 @@ export function AccessPanel({
         if (!r.ok) throw Error((await r.json()).error);
         setNote("Email accepted by the provider.");
       } else {
-        throwOnError(
-          await client.rpc("horizon_set_view_only", {
-            p_user: profile.id,
-            p_enabled: !profile.view_only,
-            p_reason: reason.trim(),
+        const token = (await client.auth.getSession()).data.session
+          ?.access_token;
+        if (!token) throw Error("Sign in again.");
+        const r = await fetch("/api/admin/access", {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer " + token,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            id: profile.id,
+            enabled: retry ? profile.view_only : !profile.view_only,
+            reason: reason.trim(),
+            customerReason: publicReason,
+            retry: retry ? profile.access_event : null,
           }),
+        });
+        const result = await r.json();
+        if (!r.ok) throw Error(result.error);
+        setNote(
+          result.accepted
+            ? "Access saved. Email accepted by provider."
+            : "Access saved. Email not confirmed. Retry the status email.",
         );
-        setNote("Access updated.");
         setReason("");
       }
       await refresh();
@@ -71,8 +92,38 @@ export function AccessPanel({
             ? "View only"
             : "Standard"}
       </strong>
+      {profile.view_only ? (
+        <p>{profile.access_reason}</p>
+      ) : (
+        <label className="hd-field">
+          Reason shown on screen and emailed
+          <select
+            value={publicReason}
+            onChange={(e) => setPublic(e.target.value)}
+          >
+            {[
+              "Account review in progress",
+              "Unusual sign-in activity",
+              "Profile information needs review",
+              "Access paused at your request",
+              "Transfer activity under review",
+            ].map((r) => (
+              <option key={r}>{r}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      {profile.access_event && (
+        <button
+          className="hd-filter"
+          disabled={busy}
+          onClick={() => run(false, true)}
+        >
+          Retry latest access email
+        </button>
+      )}
       <label className="hd-field">
-        Audit reason
+        Private audit note
         <input
           value={reason}
           onChange={(e) => setReason(e.target.value)}
