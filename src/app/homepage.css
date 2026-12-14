@@ -375,32 +375,9 @@
   inset: 0 0 auto;
   background: linear-gradient(#030405a6, transparent);
 }
-.hz .cover {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  align-items: end;
-  min-height: clamp(670px, 95svh, 1040px);
-  padding: 130px var(--edge) clamp(76px, 10vh, 136px);
-  background: #0a1017 url("https://images.pexels.com/photos/11344562/pexels-photo-11344562.jpeg?auto=compress&cs=tinysrgb&w=1600") center/cover;
-}
-.hz .cover video,
-.hz .cover:after {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  z-index: -2;
-  pointer-events: none;
-}
-.hz .cover:after {
-  content: "";
-  z-index: -1;
-  background:
-    linear-gradient(90deg, #050a10c9, transparent 85%),
-    linear-gradient(#03070a55, transparent 30%, #07090c77 64%, #08090b);
-}
+
+
+
 
 .hz .drop {
   width: 265px;
@@ -458,25 +435,10 @@
   max-width: 560px;
 }
 @media (max-width: 740px) {
-  .hz .cover {
-    min-height: max(680px, 96svh);
-    padding-block: 140px 68px;
-    background-position: 42% center;
-  }
-  .hz .cover video {
-    object-position: 42% center;
-  }
-  .hz .cover:after {
-    background: linear-gradient(
-      #06070885,
-      transparent 28%,
-      #07090ddb 66%,
-      #08090b
-    );
-  }
-  .hz .cover h1 {
-    font-size: 13vw;
-  }
+  
+  
+  
+  
   
   .hz .scene.cards {
     grid-template-columns: minmax(0, 1fr);
@@ -501,15 +463,112 @@
   }
 }
 
-.hz .cover h1 {font-size:clamp(2rem,10.7vw,8rem);line-height:.98}
-body:has(.hz-film[open]){overflow:hidden}
-.hz .hz-film{position:fixed;inset:0;margin:0;padding:0;border:0;max-width:none;max-height:none;width:100%;height:100%;overflow:hidden;background:#08141f;color:#fff;animation:hzOut .65s 7.1s both}
-.hz .hz-film::backdrop{background:transparent}
-.hz .hz-film video{z-index:0;animation:hzFade 1.35s 3.2s both}
-.hz-film .hz-title{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px;animation:hzRise .95s 4s both;pointer-events:none}
-.hz-film .hz-title>:first-child{transform:scale(1.35)}
-.hz-film .hz-title > span{font:italic clamp(22px,3vw,40px) Georgia,serif;animation:hzRise .9s 5.1s both}
-.hz .hz-film button{position:absolute;bottom:max(32px,env(safe-area-inset-bottom));right:6vw;border:1px solid #ffffff80;border-radius:30px;background:#08141fcc;color:white;padding:11px 19px}
-@keyframes hzRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-@keyframes hzOut{from{opacity:1}to{opacity:0}}
-@keyframes hzFade{from{opacity:1}to{opacity:.12}}
+
+
+.hz header {top:48px}
+.hz .notice {position:absolute;bottom:100%;inset-inline:0;height:48px;background:#bce6ff;color:#04112c;display:flex;align-items:center;justify-content:center;gap:16px;font-size:14px}
+.hz .notice strong {font-size:20px;letter-spacing:-.04em}
+.hz .motionHero {position:relative;isolation:isolate;overflow:hidden;background:#061945;min-height:max(720px,100svh);display:grid;grid-template-columns:1.1fr 1fr;align-items:center;padding:160px var(--edge) 80px}
+.motionHero video,.motionHero:before {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.motionHero:before {content:"";background:linear-gradient(90deg,#02091ed9,transparent 85%),linear-gradient(transparent 75%,#08090b);z-index:-1}
+.hz .motionHero h1 {font-size:clamp(60px,8vw,140px);text-transform:none;line-height:.93;margin:0}
+.orbit {perspective:1100px;display:grid;place-items:center}
+.metal {width:90%;aspect-ratio:1.59;position:relative;overflow:hidden;border-radius:6% / 10%;background:linear-gradient(125deg,#effaff,#9bb8de 31%,#ecfaff 52%,#6989b8 96%);box-shadow:inset 0 2px 3px #fff,0 4px #7897bb,0 35px 65px #0007;color:#112447;transform:rotateY(-24deg) rotateZ(-14deg);font-size:clamp(23px,3vw,50px);animation:floatCard 8s ease-in-out infinite paused}
+.metal:after {content:"";position:absolute;inset:-100%;background:linear-gradient(115deg,transparent 42%,#ffffffad,transparent 58%);animation:sweep 4s ease-in-out infinite paused}
+.running .metal,.running .metal:after {animation-play-state:running}
+.metal :is(b,i,span,em) {position:absolute;left:8%}
+.metal b {top:9%;letter-spacing:-.07em}
+.metal i {top:46%;width:15%;height:18%;border-radius:18%;border:1px solid #65788e;background:repeating-linear-gradient(0deg,#fff5 0 28%,#536580 30% 32%),linear-gradient(135deg,#aaa,#eee)}
+.metal span {bottom:10%;font: .5em monospace}
+.metal em {bottom:11%;left:auto;right:8%;font:bold .35em Arial;letter-spacing:.12em}
+@keyframes floatCard {50% {transform:translateY(-9%) rotateY(22deg) rotateX(14deg) rotateZ(10deg)}}
+@keyframes sweep {0%,25% {transform:translateX(-55%)} 85%,100% {transform:translateX(55%)}}
+.hz .playback {position:absolute;right:var(--edge);bottom:32px;border:1px solid #fff8;border-radius:50%;padding:13px;background:#0004}
+.loanBox {background:#152341;padding:clamp(24px,4vw,60px);border-radius:28px}
+.hz .loanBox output {display:block;font:bold clamp(32px,4vw,66px) Arial;letter-spacing:-.06em;margin-bottom:12px}
+.hz #news {display:block;background:#e8f2ff;color:#101930}
+.hz #news a {
+  display:grid;
+  gap:14px;
+  align-content:start;
+  font:bold clamp(22px,2vw,36px)/1.14 Arial;
+  letter-spacing:-.04em;
+}
+.hz #news span {font:15px Arial;letter-spacing:0;color:#43587c}
+@media(max-width:760px){
+.hz .notice {flex-direction:column;gap:0;font-size:12px}
+.hz .notice strong {font-size:18px}
+.hz .motionHero {grid-template-columns:1fr;gap:50px;padding-top:150px;padding-bottom:92px}
+.hz .motionHero h1 {font-size:15vw}
+.metal {width:min(78%,360px);font-size:min(6vw,32px)}
+}
+
+.hz #news > div:last-child {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));
+  gap:40px;
+  margin-top:48px;
+}
+.storyPhoto {
+  display:block;
+  aspect-ratio:2;
+  border-radius:20px;
+  background:#294464 url("/horizon-home/news.webp") center top / 100% 200% no-repeat;
+  transition:transform .4s ease;
+}
+.storyPhoto.factory {background-position:center bottom}
+#news a:hover .storyPhoto {transform:translateY(-6px)}
+.hz #stories {background:linear-gradient(115deg,#0b1836,#1037a0)}
+.voices {display:flex;flex-wrap:wrap;gap:10px;margin-top:36px}
+.hz .voices button {padding:11px 20px;border-radius:32px;border:1px solid #ffffff80}
+.hz .voices [aria-pressed=true] {background:white;color:#0b1836}
+#stories figure,#stories .storyText {margin:0}
+#stories .storyText {font:clamp(26px,2.5vw,44px)/1.18 Georgia,serif;letter-spacing:-.035em}
+#stories figcaption {margin-top:24px;color:#cfdeff}
+.fan {
+  display:grid;
+  place-items:center;
+  width:92%;
+  transform:rotateX(var(--tiltX,0deg)) rotateY(var(--tiltY,0deg));
+  transform-style:preserve-3d;
+  transition:transform .35s ease-out;
+}
+.fan > * {grid-area:1/1}
+.backCard {
+  width:90%;
+  aspect-ratio:1.59;
+  border-radius:6% / 10%;
+  box-shadow:inset 0 1px 2px #fff9,0 18px 36px #020b3066;
+  background:linear-gradient(135deg,#818ca6,#0e1526 65%,#414455);
+  animation:spread 8s cubic-bezier(.62,0,.24,1) infinite paused;
+  --direction:-1;
+}
+.backCard.sapphire {
+  --direction:1;
+  background:linear-gradient(115deg,#70ddff,#2158ff 45%,#111d83);
+}
+.running .backCard {animation-play-state:running}
+.metal:before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:radial-gradient(ellipse at var(--shine,35% 22%),#fff9,transparent 52%),
+    repeating-linear-gradient(0deg,#ffffff14 0 1px,transparent 1px 3px);
+}
+@keyframes spread {
+  0%,100% {transform:translateZ(-18px) rotateY(-24deg) rotateZ(-14deg)}
+  24%,72% {transform:translate3d(calc(var(--direction) * 11%),calc(var(--direction) * 24%),-30px) rotateZ(calc(var(--direction) * 22deg))}
+  50% {transform:translateZ(-12px) translateY(-9%) rotateY(22deg) rotateX(14deg) rotateZ(10deg)}
+}
+@media(max-width:760px){
+  .backCard {width:min(78%,360px)}
+  .hz .motionHero {gap:clamp(80px,20vw,135px);padding-bottom:150px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #stories figure {animation:voiceIn .38s ease-out}
+}
+@keyframes voiceIn {from {opacity:0;transform:translateY(14px)}}
+@media(prefers-reduced-motion:reduce){
+  .storyPhoto,.fan {transition:none}
+  #news a:hover .storyPhoto {transform:none}
+}

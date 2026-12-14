@@ -85,7 +85,7 @@ export function AccessPanel({
   return (
     <section className="hd-access">
       <strong>
-        Workspace access ·{" "}
+        Account access ·{" "}
         {profile.view_only === undefined
           ? "Migration required"
           : profile.view_only
