@@ -5,3 +5,20 @@
 .frame:global(.hd-auth){--hd-blue:#184d3b;--hd-blue-dark:#103b2c;--hd-ink:#181e19;--hd-muted:#536059;--hd-border:#d6d3ca;font-family:Arial,sans-serif;background:#faf9f5}.story h1{font-family:Georgia,serif;font-weight:400;letter-spacing:-.045em}.frame .card{border-radius:6px;box-shadow:none}.frame .card :global(.hd-btn),.frame .card :global(.hd-field) input,.frame .card :global(.hd-field) select{border-radius:3px}.frame .card :global(.hd-field) select{border-color:#c8cec4}.frame .card :global(.hd-field) select:focus{border-color:#49886e}.mobileBrand .brand{color:#181e19}
 
 .frame:global(.hd-auth){display:grid;color:#181e19}.frame .card{max-width:480px}@media(max-width:820px){.frame:global(.hd-auth){display:block}}
+
+.frame:global(.hd-auth){--hd-blue:#9de8ee;--hd-blue-dark:#b1f5fa;--hd-ink:#f6f7fa;--hd-muted:#b4bbc5;--hd-border:#363a43;background:#090a0d;color:#f6f7fa;color-scheme:dark}
+.frame .aside{background:linear-gradient(#0006,#05101acc),url('/horizon-home/1518837695005-2083093ee35b.jpg') center/cover}
+.frame .aside:after{display:none}
+.frame :is(.story h1,.card h2,.brand>span){font-family:Arial,sans-serif;font-weight:700;color:white;letter-spacing:-.055em}
+.frame .card{background:#13151a;color:white;border:1px solid #2d3038;border-radius:24px}
+.frame :is(.mobileBrand .brand,.back,.step,.footer,.card>p,.password button){color:#c8ced8}
+.frame .card :global(.hd-field),.frame .card :global(.hd-auth-footer){color:#c8ced8}
+.frame .card :global(.hd-field) :is(input,select){background:#20232b;border-color:#454c57;color:white;border-radius:12px}
+.frame .card :global(.hd-btn){background:#fff;color:#101218;border-radius:36px}
+.frame .card :global(.hd-link){color:#9de8ee}
+.frame .card :global(.hd-form){display:grid;gap:19px;margin:26px 0 20px}
+.frame .card :global(.hd-field){display:grid;gap:8px;min-width:0}
+.frame .card :global(.hd-field) input{width:100%;min-width:0;font-size:16px;padding-inline:15px 48px}
+.frame .card :global(.hd-btn){display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px}
+.frame .card :global(.hd-auth-footer) a{color:#9de8ee}
+.frame .card .icon{background:#24333e;color:#a4ecf6}

@@ -6,3 +6,20 @@
 /* Match the editorial homepage wordmark and typography. */
 .brand{display:inline-flex;align-items:center;gap:9px;color:inherit;text-decoration:none;flex-shrink:0;width:max-content}.brand svg{width:42px;height:36px}.brand>span{font:600 32px/.9 Georgia,serif;letter-spacing:-.065em}.brand small{display:block;font:600 8px/1.3 Arial,sans-serif;letter-spacing:.25em;margin:6px 0 0 2px;color:inherit;text-transform:uppercase}@media(max-width:760px){.brand svg{width:32px}.brand>span{font-size:27px}}
 .sidebar .brand{color:#fff}.sideIntro h2,.panel h1{font-family:Georgia,serif;font-weight:400;letter-spacing:-.045em}.panel{border-radius:6px;box-shadow:none}.primary,.secondary,.field input{border-radius:3px}
+
+.enrollment{--ink:#f7f8fa;--muted:#b6bec7;--line:#343840;--blue:#9de8ee;background:#090a0d;color-scheme:dark}
+.enrollment .sidebar{background:linear-gradient(#02161ce8,#04080ced),url('/horizon-home/1518837695005-2083093ee35b.jpg') center/cover}
+.enrollment :is(.top,.panel){background:#111318}
+.enrollment .panel{border-radius:22px}
+.enrollment :is(.notice,.choice,.checkRow,.facts,.docButton,.secondary,.reviewCard>div:first-child,.field input,.status){background:#1b1e25;color:var(--ink);border-color:var(--line)}
+.enrollment :is(.choice:hover,.choice.selected,.docButton[aria-pressed=true]){background:#12343d;border-color:var(--blue);box-shadow:none}
+.enrollment :is(.choice.selected .choiceMark,.primary,.progress span,.active .stepIcon){background:var(--blue);color:#061013}
+.enrollment .progress{background:#333942}
+.enrollment :is(.primary,.secondary){border-radius:30px}
+.enrollment :is(.panel h1,.sideIntro h2,.brand>span){font-family:Arial,sans-serif;font-weight:700}
+.enrollment :is(.checkRow,.checkRow span,.choice strong,.document,.group legend,.passwordField button){color:var(--ink)}
+.enrollment .choice small{color:var(--muted)}
+.enrollment .error{background:#361821;border-color:#784559;color:#ffc3cb}
+.enrollment .stepFields{min-width:0}
+@media(max-width:440px){.enrollment .document{flex-wrap:wrap}.enrollment .actions{flex-wrap:wrap}.enrollment .document div{flex-basis:60%}.enrollment .top{padding:12px;line-height:1.3}}
+.enrollment :is(.sectionIcon,.docIcon,.successIcon){background:#24333e;color:#a4ecf6}
