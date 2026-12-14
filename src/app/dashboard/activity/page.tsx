@@ -39,7 +39,7 @@ export default function ActivityPage(){
  if(live){setLedgerError("");setTransfers(result.data||[]);setLedger({rows:[],total:result.count??0,owner:profile.id})}
  return
  }
- let req=supabase().from("transactions").select("id,user_id,account_kind,amount,description,category,transfer_id,incoming_transfer_id,created_at,status,posted_at",{count:"exact"}).eq("user_id",profile.id);
+ let req=supabase().from("transactions").select("*",{count:"exact"}).eq("user_id",profile.id);
        if(account!=="all")req=req.eq("account_kind",account);
        if(query)req=req.ilike("description",`%${query.replace(/[\\%_]/g,"\\$&")}%`);
        if(start)req=req.gte("created_at",`${start}T00:00:00.000Z`);
