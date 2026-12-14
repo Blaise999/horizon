@@ -11,3 +11,13 @@ In Admin → Customers select a customer and enter an audit reason to change acc
 ## Regression check
 
 Run tests/workspace-access.mjs from the repository root with Node and @electric-sql/pglite 0.6.3 installed in a disposable environment. It builds an in-memory database with mock Auth claims and no network connections. It checks all 13 rail identifiers, transfer verification and review, duplicate decisions, user-visible statuses and notices, cross-desk denial, view-only restrictions, invalidated verification challenges and reminder throttling.
+
+## Support and access reasons
+
+Apply 202612140002_service.sql after 202612140001_workspace_access.sql. Existing restrictions retain a generic display reason until a new access change. Admin → Customers offers an exact ledger target as well as credit and debit. Every change posts an adjustment with a customer-visible description. The database rejects stale targets, negative balances and changes larger than $1 million.
+
+Customers create tickets under Help & support. The assigned desk replies under Admin → Support. Both sides can close and reopen threads. View-only customers can still read existing conversations. The queue starts with 15 tickets. The conversation pane displays the latest 250 posts. The message center links ticket notices to their conversation. Activity and Messages are paginated. The admin ledger shows the latest 500 records.
+
+Access changes made through the admin panel send the selected public reason to the verified Auth address. Staff notes stay in the audit log. Email failures do not roll back restrictions. Retry the current event from the customer panel. The provider receives a stable idempotency key for that event. Direct SQL or RPC changes do not trigger email.
+
+Rail artwork uses Simple Icons 13.21.0 and Cryptocurrency Icons 0.18.1 (CC0). Generic methods use Lucide symbols. Logos identify methods only and do not imply integrations.
