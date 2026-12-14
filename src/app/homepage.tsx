@@ -4,7 +4,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   ChevronDown,
-  Menu,
+  Pause, Play, Menu,
   X,
   Plus,
   Lock,
@@ -26,6 +26,8 @@ const sections = [
   ],
   [
     "Tools",
+    ["Mortgage calculator", "#mortgage"],
+    ["US finance news", "#news"],
     ["Savings planner", "#savings"],
     ["Account comparison", "#checking"],
     ["Application guide", "#guide"],
@@ -52,7 +54,7 @@ const faq = [
   ],
   [
     "What should I have ready?",
-    "The walkthrough uses a name you invent and a document checklist. Leave your ID, tax number and bank details out of the preview.",
+    "The walkthrough uses a name you invent and a document checklist. Leave your ID, tax number and bank details out of the form.",
   ],
   [
     "Does the planner include interest?",
@@ -60,7 +62,7 @@ const faq = [
   ],
   [
     "Can I open an account here?",
-    "Horizon is a product preview. You can explore the application process, but it won’t open a bank account, accept deposits or send funds.",
+    "You can explore the application process, but it won’t open a bank account, accept deposits or send funds.",
   ],
 ];
 function Header() {
@@ -95,6 +97,7 @@ function Header() {
         if ((e.target as Element).closest("a")) close();
       }}
     >
+      <div className="notice"><strong>Product preview</strong><span>Portfolio project · No real accounts or transactions</span></div>
       <Brand />
       <nav id="primary" className={mobile ? "show" : ""}>
         {sections.map(([label, ...items]) => (
@@ -141,51 +144,85 @@ function Header() {
     </header>
   );
 }
-function OfficeHero() {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const movie = useRef<HTMLVideoElement>(null);
-  const [intro, setIntro] = useState(false);
+function MotionHero() {
+  const film = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
   useEffect(() => {
-    if (location.hash || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    try {
-      if (sessionStorage.getItem("hz-intro")) return;
-      sessionStorage.setItem("hz-intro", "1");
-    } catch { return; }
-    setIntro(true);
+    const video = film.current;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    function sync() {
+      if (motion.matches) video?.pause();
+      else video?.play().catch(() => setPlaying(false));
+    }
+    sync();
+    motion.addEventListener("change", sync);
+    return () => motion.removeEventListener("change", sync);
   }, []);
-  useEffect(() => {
-    const frame = dialog.current, film = movie.current;
-    if (!intro || !frame || !film) return;
-    frame.showModal();
-    const finish = () => setIntro(false);
-    const limit = window.setTimeout(finish, 7800);
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    reduced.addEventListener("change",finish);
-    film.muted = true;
-    void film.play().catch(finish);
-    return () => {
-      window.clearTimeout(limit);
-      reduced.removeEventListener("change",finish);
-      film.pause();
-      frame.close();
-    };
-  }, [intro]);
   return (
-    <section className="cover">
-      {intro && <dialog className="hz-film" ref={dialog} onCancel={() => setIntro(false)} aria-label="Horizon introduction">
-        <video ref={movie} muted playsInline aria-hidden="true" poster="https://images.pexels.com/photos/11344562/pexels-photo-11344562.jpeg?auto=compress&cs=tinysrgb&w=1600">
-          <source src="https://videos.pexels.com/video-files/9046228/9046228-hd_1280_720_25fps.mp4" />
-          <source src="https://videos.pexels.com/video-files/9046228/9046228-hd_1280_720_30fps.mp4" />
-          <source src="https://www.pexels.com/download/video/9046228/" />
-        </video>
-        <div className="hz-title"><div inert><Brand /></div><span>Here for what’s ahead.</span></div>
-        <button type="button" onClick={() => setIntro(false)}>Skip intro <ArrowRight size={16}/></button>
-      </dialog>}
+    <section className={"motionHero" + (playing ? " running" : "")}>
+      <video ref={film} muted loop playsInline preload="auto" aria-hidden="true"
+        src="/horizon-home/horizon.mp4" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
       <div>
-        <small>Horizon Finance US · Banking demo</small>
-        <h1>Here for<br/>what’s ahead.</h1>
-        <p>What can you spend today and still put away for a move? Explore checking, try a virtual card and work out a monthly savings plan.</p>
-        <a className="pill" href="#checking">Compare accounts <ArrowRight size={18} /></a>
+        <h1>Money in<br/>motion.</h1>
+        <p>Manage everyday spending, try a virtual card and plan your first home with Horizon.</p>
+        <a className="pill" href="#checking">Compare accounts <ArrowRight size={18}/></a>
+      </div>
+      <div className="orbit" aria-hidden="true">
+        <div className="metal"><b>Horizon</b><i/><span>••••　2048</span><em>VIRTUAL</em></div>
+      </div>
+      <button className="playback" aria-label={playing ? "Pause motion" : "Play motion"}
+        onClick={() => playing ? film.current?.pause() : film.current?.play().catch(() => setPlaying(false))}>
+        {playing ? <Pause size={18}/> : <Play size={18}/>}
+      </button>
+    </section>
+  );
+}
+
+function Mortgage() {
+  const [loan, setLoan] = useState(320000);
+  const [rate, setRate] = useState(6);
+  const [years, setYears] = useState(30);
+  const r = rate / 1200;
+  const monthly = r ? loan * r / (1 - (1 + r) ** (-12 * years)) : loan / (12 * years);
+  const dollars = (n: number) => n.toLocaleString("en-US", {style:"currency", currency:"USD", maximumFractionDigits:0});
+  return (
+    <section id="mortgage" className="scene">
+      <div>
+        <small>Fixed-rate mortgage</small>
+        <h2>Plan for a place of your own.</h2>
+        <p>Start with the home price minus your down payment. Compare loan terms to see how much you’d pay each month.</p>
+        <a href="https://www.freddiemac.com/pmms">Check Freddie Mac’s weekly rates <ArrowUpRight size={18}/></a>
+      </div>
+      <div className="loanBox">
+        <label>Loan amount · {dollars(loan)}
+          <input type="range" min="25000" max="1500000" step="5000" value={loan} onChange={e => setLoan(+e.target.value)}/>
+        </label>
+        <label>Annual interest · {rate}%
+          <input type="range" min="0" max="15" step=".125" value={rate} onChange={e => setRate(+e.target.value)}/>
+        </label>
+        <label>Term · {years} years
+          <input type="range" min="10" max="30" step="5" value={years} onChange={e => setYears(+e.target.value)}/>
+        </label>
+        <output aria-live="polite">{dollars(monthly)} / mo</output>
+        Estimated principal and interest only. Excludes taxes, insurance and fees.
+      </div>
+    </section>
+  );
+}
+
+function FinanceNews() {
+  return (
+    <section id="news" className="scene">
+      <div><small>December 2026</small><h2>U.S. finance news</h2></div>
+      <div>
+        <a href="https://www.bls.gov/news.release/archives/cpi_12102026.htm">
+          <span>Dec 10 · Bureau of Labor Statistics</span>
+          U.S. consumer prices fell 0.1% in November, up 3.7% from a year earlier
+        </a>
+        <a href="https://www.bls.gov/news.release/archives/empsit_12042026.htm">
+          <span>Dec 4 · Bureau of Labor Statistics</span>
+          Payrolls barely changed in November as unemployment stood at 4.0%
+        </a>
       </div>
     </section>
   );
@@ -200,17 +237,17 @@ function Cards() {
         aria-label="Ice blue and graphite Horizon virtual card designs"
       />
       <div>
-        <small>Virtual cards · Design preview</small>
+        <small>Virtual cards</small>
         <h2>A card just for subscriptions.</h2>
         <p>
           Keep streaming, music and app renewals together. Try freezing the sample card below, then switch it back on.
         </p>
         <button className="pill" onClick={() => setFrozen(!frozen)}>
           {frozen ? <Unlock size={17} /> : <Lock size={17} />}
-          {frozen ? "Unfreeze preview" : "Freeze preview"}
+          {frozen ? "Unfreeze card" : "Freeze card"}
         </button>
         <span className="status" aria-live="polite">
-          {frozen ? "Frozen · New purchases paused" : "Active · Preview only"}
+          {frozen ? "Frozen · New purchases paused" : "Active"}
         </span>
       </div>
     </section>
@@ -354,7 +391,7 @@ export default function Homepage() {
     <div className="hz">
       <Header />
       <main>
-        <OfficeHero />
+        <MotionHero />
         <Cards />{" "}
         <section id="checking" className="scene compare">
           <div
@@ -423,14 +460,16 @@ export default function Homepage() {
         </section>
         <Crypto />
         <Planner />
+        <Mortgage />
+        <FinanceNews />
         <section id="guide" className="guide">
           <small>Getting started</small>
           <h2>Try the signup process.</h2>
           <p>
-            Choose checking or savings, enter a made-up name and country, then review the sample document checklist. The demo stays in this tab.
+            Choose checking or savings, enter a made-up name and country, then review the sample document checklist.
           </p>
           <a className="pill" href={enrollment}>
-            Preview sign-up <ArrowRight size={18} />
+            Try sign-up <ArrowRight size={18} />
           </a>
         </section>
         <section className="scene questions" id="questions">
@@ -472,8 +511,7 @@ export default function Homepage() {
           </div>
         ))}
         <p>
-          © 2026 Horizon Finance US · Product preview only. No accounts are
-          opened and no funds are held or transferred.
+          © 2026 Horizon Finance US
         </p>
       </footer>
     </div>
