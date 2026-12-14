@@ -100,18 +100,7 @@
 #toggle {
   display: none;
 }
-.hz .cover {
-  min-height: clamp(620px, 85svh, 980px);
-  display: flex;
-  align-items: center;
-  padding: 70px var(--edge);
-  background:
-    linear-gradient(90deg, #001b20 5%, #00272d 40%, transparent 67%),
-    linear-gradient(transparent 73%, #08090b),
-    url("/horizon-home/1529139574466-a303027c1d8b.jpg") right 31% / 60% auto
-      no-repeat,
-    #00272d;
-}
+
 .hz small {
   font-size: 12px;
   text-transform: uppercase;
@@ -314,16 +303,7 @@
     position: static;
     width: 100%;
   }
-  .hz .cover {
-    background-size:
-      auto,
-      auto,
-      88% auto;
-    background-position:
-      center,
-      center,
-      28vw 32%;
-  }
+
   .hz footer {
     grid-template-columns: 1fr 1fr;
   }
@@ -343,16 +323,7 @@
   .hz header .pill {
     padding: 9px 14px;
   }
-  .hz .cover {
-    min-height: clamp(650px, 93svh, 930px);
-    align-items: end;
-    padding-block: 52px;
-    background:
-      linear-gradient(transparent 23%, #02101444 40%, #08090b 81%),
-      url("/horizon-home/1529139574466-a303027c1d8b.jpg") center top / 100% auto
-        no-repeat,
-      #08090b;
-  }
+
   .hz h1 {
     font-size: 11.6vw;
     margin-top: 14px;
@@ -394,5 +365,148 @@
   }
   .hz .hf-wordmark svg {
     width: 24px;
+  }
+}
+.hz {
+  position: relative;
+}
+.hz header {
+  position: absolute;
+  inset: 0 0 auto;
+  background: linear-gradient(#030405a6, transparent);
+}
+.hz .cover {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: end;
+  min-height: clamp(670px, 95svh, 1040px);
+  padding: 130px var(--edge) clamp(76px, 10vh, 136px);
+  background: #0a1017 url("/horizon-home/office.jpg") center/cover;
+}
+.hz .cover video,
+.hz .cover:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+  pointer-events: none;
+}
+.hz .cover:after {
+  content: "";
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #050a10c9, transparent 85%),
+    linear-gradient(#03070a55, transparent 30%, #07090c77 64%, #08090b);
+}
+.hz .motion {
+  position: absolute;
+  right: var(--edge);
+  bottom: 44px;
+  padding: 14px;
+  border: 1px solid #fff8;
+  border-radius: 50%;
+  background: #0006;
+}
+.hz .drop {
+  width: 265px;
+}
+.hz .scene.cards {
+  background: #040507;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 5vw;
+}
+.hz .cardArt {
+  aspect-ratio: 4/3;
+  background: url("/horizon-home/cards.webp") center/contain no-repeat;
+  transition:
+    filter 0.4s,
+    transform 0.4s;
+}
+.hz .frozen {
+  filter: grayscale(1) brightness(0.48);
+  transform: scale(0.95);
+}
+.hz .cards .status {
+  display: block;
+  margin-top: 15px;
+  color: #afc6d2;
+  font-size: 14px;
+}
+.hz .world {
+  padding: clamp(95px, 10vw, 165px) var(--edge);
+  background:
+    linear-gradient(90deg, #08090bed, #07091244),
+    linear-gradient(transparent, #05080f99),
+    url("/horizon-home/london.jpg") center/cover;
+}
+.hz .world h2 {
+  max-width: 12ch;
+}
+.hz .world a {
+  width: fit-content;
+  font-weight: bold;
+}
+.hz .coin {
+  background-image: url("/horizon-home/bitcoin.jpg");
+}
+.hz .scene.crypto {
+  padding-top: 0;
+}
+.hz .crypto .risk {
+  color: #b7b8c3;
+  font-size: 14px;
+}
+.hz .crypto summary {
+  white-space: pre-wrap;
+}
+.hz .crypto details {
+  max-width: 560px;
+}
+@media (max-width: 740px) {
+  .hz .cover {
+    min-height: max(680px, 96svh);
+    padding-block: 140px 68px;
+    background-position: 42% center;
+  }
+  .hz .cover video {
+    object-position: 42% center;
+  }
+  .hz .cover:after {
+    background: linear-gradient(
+      #06070885,
+      transparent 28%,
+      #07090ddb 66%,
+      #08090b
+    );
+  }
+  .hz .cover h1 {
+    font-size: 15vw;
+  }
+  .hz .motion {
+    bottom: 73px;
+  }
+  .hz .scene.cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hz .world .switch {
+    gap: 6px;
+  }
+  .hz .world .switch button {
+    padding: 11px 14px;
+    font-size: 14px;
+  }
+  .hz .coin {
+    grid-row: 1;
+  }
+  .hz .drop {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hz .cardArt {
+    transition: none;
   }
 }

@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import HorizonHome from "./homepage";
 
 export const metadata: Metadata = {
-  title: "Horizon Finance US | Explore checking, savings and transfers",
+  title: "Horizon Finance US | Accounts, virtual cards and global transfers",
   description:
-    "Explore checking and savings, understand transfer requests and plan a savings goal with Horizon Finance US.",
+    "Explore Horizon’s virtual card designs, international transfers, crypto guides and interactive savings planner.",
 };
 export default function Page() {
   return <HorizonHome />;

@@ -7,6 +7,10 @@ import {
   Menu,
   X,
   Plus,
+  Pause,
+  Play,
+  Lock,
+  Unlock,
 } from "lucide-react";
 import Brand from "@/components/EditorialWordmark";
 import { login, enrollment } from "./horizon-content";
@@ -17,7 +21,10 @@ const sections = [
     "Personal",
     ["Checking", "#checking"],
     ["Savings", "#savings"],
-    ["Transfers", "#transfers"],
+    ["Virtual cards", "#cards"],
+    ["International transfers", "#international"],
+    ["Request tracking", "#transfers"],
+    ["Crypto", "#crypto"],
   ],
   [
     "Tools",
@@ -33,6 +40,14 @@ const sections = [
   ],
 ] as const;
 const faq = [
+  [
+    "Can I use the virtual cards at checkout?",
+    "The cards show Horizon’s design and freeze control. They have no usable payment credentials.",
+  ],
+  [
+    "How do I compare international transfers?",
+    "Compare the total cost in your currency and the final amount the recipient gets. Check the delivery estimate, too.",
+  ],
   [
     "What’s the difference between checking and savings?",
     "Checking is for regular spending, like rent and groceries. Savings gives money for a future expense a place of its own.",
@@ -128,6 +143,190 @@ function Header() {
     </header>
   );
 }
+function OfficeHero() {
+  const movie = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const el = movie.current!;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => {
+      if (reduced.matches) el.pause();
+      else void el.play().catch(() => setPlaying(false));
+    };
+    sync();
+    reduced.addEventListener("change", sync);
+    return () => reduced.removeEventListener("change", sync);
+  }, []);
+  return (
+    <section className="cover">
+      <video
+        ref={movie}
+        muted
+        loop
+        playsInline
+        preload="none"
+        poster="/horizon-home/office.jpg"
+        aria-hidden="true"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+      >
+        <source src="/horizon-home/office.mp4" type="video/mp4" />
+        <source
+          src="/horizon-home/office.webm"
+          type="video/webm"
+          onError={() => setFailed(true)}
+        />
+      </video>
+      <div>
+        <small>Horizon Finance US · Product preview</small>
+        <h1>
+          Money in
+          <br />
+          motion.
+        </h1>
+        <p>
+          From a morning coffee to a transfer across the Atlantic. Explore
+          everyday accounts, virtual cards and international payments.
+        </p>
+        <a className="pill" href="#cards">
+          Explore Horizon <ArrowRight size={18} />
+        </a>
+      </div>
+      {!failed && (
+        <button
+          className="motion"
+          aria-label={playing ? "Pause video" : "Play video"}
+          onClick={() => {
+            const el = movie.current!;
+            if (el.paused) void el.play().catch(() => setFailed(true));
+            else el.pause();
+          }}
+        >
+          {playing ? <Pause size={18} /> : <Play size={18} />}
+        </button>
+      )}
+    </section>
+  );
+}
+function Cards() {
+  const [frozen, setFrozen] = useState(false);
+  return (
+    <section id="cards" className="scene cards">
+      <div
+        className={"cardArt" + (frozen ? " frozen" : "")}
+        role="img"
+        aria-label="Ice blue and graphite Horizon virtual card designs"
+      />
+      <div>
+        <small>Virtual cards · Design preview</small>
+        <h2>One card for the little things.</h2>
+        <p>
+          Picture a separate card for streaming, deliveries and online shopping.
+          Try the freeze control to see how a card pause would look.
+        </p>
+        <button className="pill" onClick={() => setFrozen(!frozen)}>
+          {frozen ? <Unlock size={17} /> : <Lock size={17} />}
+          {frozen ? "Unfreeze preview" : "Freeze preview"}
+        </button>
+        <span className="status" aria-live="polite">
+          {frozen ? "Frozen · New purchases paused" : "Active · Preview only"}
+        </span>
+      </div>
+    </section>
+  );
+}
+const routes = [
+  [
+    "International",
+    "Across the Atlantic.",
+    "For a payment to London, check the recipient’s name, bank details and currency. Compare the amount they’ll receive after the exchange rate and fees.",
+  ],
+  [
+    "Wire",
+    "When timing matters.",
+    "Confirm the wire instructions with the recipient. Check the bank’s cutoff time and fees before scheduling a time-sensitive payment.",
+  ],
+  [
+    "ACH",
+    "Closer to home.",
+    "For a recurring US payment, check the routing number, account type and payment date. Allow for weekends and bank holidays.",
+  ],
+] as const;
+function Transfers() {
+  const [route, setRoute] = useState(0);
+  return (
+    <section id="international" className="world">
+      <div>
+        <small>International & domestic transfers</small>
+        <div className="switch">
+          {routes.map(([label], i) => (
+            <button
+              key={label}
+              aria-pressed={route === i}
+              onClick={() => setRoute(i)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div aria-live="polite">
+          <h2>{routes[route][1]}</h2>
+          <p>{routes[route][2]}</p>
+        </div>
+        <a href="#transfers">
+          Follow a request <ArrowRight size={19} />
+        </a>
+      </div>
+    </section>
+  );
+}
+function Crypto() {
+  return (
+    <section className="scene crypto" id="crypto">
+      <div>
+        <small>Crypto · Digital assets</small>
+        <h2>Before you send.</h2>
+        <p>
+          A crypto transfer has three parts worth checking twice. Open each one
+          to see why.
+        </p>
+        {[
+          [
+            "01   The asset",
+            "Check the full asset name and ticker. Similar names can refer to different tokens.",
+          ],
+          [
+            "02   The network",
+            "The receiving wallet must support the selected network. A transfer on the wrong network may be unrecoverable.",
+          ],
+          [
+            "03   The destination",
+            "Verify the full wallet address and any required memo with the recipient. A confirmed transfer generally can’t be reversed.",
+          ],
+        ].map(([q, a]) => (
+          <details key={q}>
+            <summary>
+              {q}
+              <Plus />
+            </summary>
+            <p>{a}</p>
+          </details>
+        ))}
+        <p className="risk">
+          Crypto prices can change rapidly. This guide doesn’t offer trading or
+          custody.
+        </p>
+      </div>
+      <div
+        className="shot coin"
+        role="img"
+        aria-label="Bitcoin token in front of a market display"
+      />
+    </section>
+  );
+}
+
 function Planner() {
   const [goal, setGoal] = useState(3000),
     [monthly, setMonthly] = useState(500);
@@ -175,23 +374,8 @@ export default function Homepage() {
     <div className="hz">
       <Header />
       <main>
-        <section className="cover">
-          <div>
-            <small>Horizon Finance US · Product preview</small>
-            <h1>
-              From payday
-              <br />
-              to someday.
-            </h1>
-            <p>
-              Keep today’s spending in checking. Put tomorrow’s plans in
-              savings. See how the two fit together.
-            </p>
-            <a className="pill" href="#checking">
-              Explore accounts <ArrowRight size={18} />
-            </a>
-          </div>
-        </section>
+        <OfficeHero />
+        <Cards />{" "}
         <section id="checking" className="scene compare">
           <div
             className={saving ? "shot sea" : "shot gig"}
@@ -231,7 +415,7 @@ export default function Homepage() {
             </a>
           </div>
         </section>
-        <Planner />
+        <Transfers />
         <section id="transfers" className="scene flow">
           <div>
             <small>Transfers</small>
@@ -257,6 +441,8 @@ export default function Homepage() {
             ))}
           </ol>
         </section>
+        <Crypto />
+        <Planner />
         <section id="guide" className="guide">
           <small>Getting started</small>
           <h2>Before you apply.</h2>
