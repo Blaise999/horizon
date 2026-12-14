@@ -18,6 +18,9 @@ export async function POST(request:Request) {
   const invalid=validateDraft(raw);if(invalid)return fail(invalid,400);
   const draft=raw as TransferDraft;
   if(draft.rail==='internal'){
+    // Older deployments only know how to record a debit. Require paired posting support.
+    const schema=await db.from('transactions').select('incoming_transfer_id',{head:true}).eq('user_id',user.id).limit(1);
+    if(schema.error)return fail('Transfers between accounts are temporarily unavailable.',503);
     const destination=await db.from('accounts').select('id').eq('user_id',user.id).eq('kind',opposite(draft.account)).maybeSingle();
     if(destination.error||!destination.data)return fail('You need both a checking and a savings account.',400);
   }

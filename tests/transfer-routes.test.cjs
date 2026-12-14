@@ -8,11 +8,11 @@ const engine=require("../src/libs/transfer-engine.ts");
 const {workspaceMail}=require("../src/libs/workspace-mail.ts");
 const source=readFileSync("src/app/api/transfer-code/route.ts","utf8")
   .replace(/^import .*$/gm,"").replace("export async function POST","async function POST");
-function harness({verified=true,second=true,issue=null,mail=true}={}){
+function harness({verified=true,second=true,paired=true,issue=null,mail=true}={}){
  const calls=[],emails=[];
  const db={
    auth:{getUser:async()=>({data:{user:{id:"sample",email:"sample@example.test",email_confirmed_at:"confirmed"}}})},
-   from:()=>({select(){return this},eq(){return this},maybeSingle:async()=>({data:second?{id:"other"}:null})}),
+   from:()=>({select(){return this},eq(){return this},limit:async()=>({error:paired?null:{message:"Missing column"}}),maybeSingle:async()=>({data:second?{id:"other"}:null})}),
    rpc:async(name,args)=>{calls.push({name,args});return {error:issue}}
  };
  const deps={workspaceMail,...engine,randomInt:()=>1234,createHash:crypto.createHash,
@@ -63,4 +63,10 @@ test("verification, missing destination, balance, cooldown and delivery errors",
    assert.equal(res.status,expected);
    if(expected!==503)assert.equal(h.emails.length,0);
  }
+});
+
+test("older databases cannot issue a one-sided transfer between accounts",async()=>{
+ const h=harness({paired:false});
+ assert.equal((await h.submit({...base,rail:"internal",beneficiary:"My savings"})).status,503);
+ assert.equal(h.calls.length+h.emails.length,0);
 });

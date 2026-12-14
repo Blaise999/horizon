@@ -25,7 +25,7 @@ export default function BalanceEditor({
     setNote("");
     try {
       const result=await supabase().rpc("horizon_enable_second_ledger",{p_user:userId});
-      if(result.error) throw new Error(result.error.message);
+      if(result.error) throw new Error(result.error.code==="PGRST202"?"Additional accounts are temporarily unavailable.":result.error.message);
       await refresh();
       setNote("Checking and savings are now available.");
     } catch (e) {
