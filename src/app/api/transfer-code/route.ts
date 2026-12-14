@@ -1,3 +1,4 @@
+import {workspaceMail} from "@/libs/workspace-mail";
 import { randomInt, createHash } from 'node:crypto';
 import { authClient, claims } from '@/libs/auth-server';
 import { validateDraft, isAsset, networks, railLabel, type TransferDraft } from '@/libs/transfer-engine';
@@ -22,7 +23,7 @@ export async function POST(request:Request) {
   const issued=await db.rpc('horizon_issue_transfer_code',{p_user:user.id,p_session:session.session_id,p_verifier:verifier,
    p_draft:{account:draft.account,rail:draft.rail,beneficiary:draft.beneficiary.trim(),amount:draft.amount,note:draft.note.trim(),details}});
   if(issued.error){const msg=issued.error.message;return msg.includes('minute')?fail('Wait a minute before requesting another code.',429):msg.includes('Insufficient')?fail('Insufficient available balance.',400):fail('Account unavailable for this request.',400);}
-  const sent=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+mail,'Content-Type':'application/json'},body:JSON.stringify({from:sender,to:[user.email],subject:'Confirm your Horizon transfer request',text:`Your code is ${code}. It expires in 10 minutes.\nRequest: USD ${draft.amount.toFixed(2)} from ${draft.account} to ${draft.beneficiary} via ${railLabel(draft.rail)}${draft.rail==='crypto'?' ('+draft.asset+', '+details.network+')':''}.\nThis is an internal request, not an external payment. Enter this code only if you requested it.`})});
+  const sent=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+mail,'Content-Type':'application/json'},body:JSON.stringify({from:sender,to:[user.email],...workspaceMail('Confirm your Horizon transfer request',`Your code is ${code}. It expires in 10 minutes.\nRequest: USD ${draft.amount.toFixed(2)} from ${draft.account} to ${draft.beneficiary} via ${railLabel(draft.rail)}${draft.rail==='crypto'?' ('+draft.asset+', '+details.network+')':''}.\nThis is an internal request, not an external payment. Enter this code only if you requested it.`)})});
   if(!sent.ok)return fail('The email service could not accept the verification message. Try again in a minute.',503);
   return Response.json({sent:true});
  }catch{return fail('Unable to send a verification code. Please try again.',503);}

@@ -1,3 +1,4 @@
+import {workspaceMail} from "./workspace-mail";
 import { createClient } from '@supabase/supabase-js';
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from 'node:crypto';
 const options = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
@@ -30,7 +31,7 @@ export function claims(token: string): {session_id?:string;horizon_verified?:boo
 export async function sendAuthEmail(to:string,subject:string,text:string) {
   const key=process.env.RESEND_API_KEY, from=process.env.HORIZON_AUTH_FROM_EMAIL;
   if(!key||!from) throw new Error('Authentication email is not configured.');
-  const result=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify({from,to:[to],subject,text})});
+  const result=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify({from,to:[to],...workspaceMail(subject,text)})});
   if(!result.ok) throw new Error('Authentication email could not be sent.');
 }
 export const challengeCookie='horizon_login_challenge';

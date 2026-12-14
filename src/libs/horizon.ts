@@ -5,7 +5,7 @@ import type { TransferDraft } from "./transfer-engine";
 export type Profile = {
   id: string; email: string; first_name: string; last_name: string; phone: string;
   application_status: "pending" | "approved" | "rejected"; requested_product: "checking" | "savings";
-  role: "user" | "admin"; avatar_url: string | null; onboarding_complete: boolean;
+  view_only?: boolean; role: "user" | "admin"; avatar_url: string | null; onboarding_complete: boolean;
   preferences: Record<string, unknown>; created_at: string;
 };
 export type Account = { id: string; user_id: string; kind: "checking" | "savings"; balance: number; currency: "USD" };
@@ -35,7 +35,7 @@ export async function currentProfile(): Promise<Profile> {
   return profile as Profile;
 }
 export function profileDestination(profile: Profile) {
-  return profile.role === "admin" ? "/Admin" : profile.application_status !== "approved" || profile.onboarding_complete ? "/dashboard/dashboard" : "/dashboard/onboarding";
+  return profile.role === "admin" ? "/Admin" : profile.view_only || profile.application_status !== "approved" || profile.onboarding_complete ? "/dashboard/dashboard" : "/dashboard/onboarding";
 }
 export async function signOut() { throwOnError(await supabase().auth.signOut()); }
 export async function sendResetLink(email: string) {

@@ -35,7 +35,7 @@ export default function ActivityPage(){
        if(live)setLedger({rows:(result.data||[]) as Transaction[],total:result.count??0,owner:profile.id});
      }catch{if(live)setLedgerError("Could not retrieve ledger entries. Refresh to try again.")}
      finally{if(live)setLoading(false)}
-   };void fetchRows();return()=>{live=false};
+   };void fetchRows();const timer=setInterval(()=>{if(!document.hidden)void fetchRows()},15000);return()=>{live=false;clearInterval(timer)};
  },[profile?.id,tab,account,query,start,end,page,revision,invalidDates]);
  const rows=useMemo<Row[]>(()=>tab==="transactions"?(ledger?.owner===profile?.id?ledger?.rows||[]:[]).map(t=>({id:t.id,created_at:t.created_at,label:t.description,amount:Number(t.amount),kind:t.account_kind,status:t.status,type:"transaction",detail:t.category,transferId:t.transfer_id})):(data?.transfers||[]).filter(t=>!invalidDates&&(account==="all"||t.from_account===account)&&(!query||`${t.rail} ${t.beneficiary}`.toLowerCase().includes(query.toLowerCase()))&&(!start||t.created_at.slice(0,10)>=start)&&(!end||t.created_at.slice(0,10)<=end)).map(t=>({id:t.id,created_at:t.created_at,label:`${t.rail.toUpperCase()} · ${t.beneficiary}`,amount:Number(t.amount),kind:t.from_account,status:t.status,type:"transfer",detail:t.note||"No note supplied",transferId:t.id})),[tab,ledger,profile?.id,data,account,query,start,end,invalidDates]);
  const working=tab==="transactions"?loading:customerLoading;
