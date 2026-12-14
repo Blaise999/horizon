@@ -7,8 +7,6 @@ import {
   Menu,
   X,
   Plus,
-  Pause,
-  Play,
   Lock,
   Unlock,
 } from "lucide-react";
@@ -54,7 +52,7 @@ const faq = [
   ],
   [
     "What should I have ready?",
-    "The walkthrough includes a fictional profile and a document checklist. Leave your ID, tax number and bank details out of the preview.",
+    "The walkthrough uses a name you invent and a document checklist. Leave your ID, tax number and bank details out of the preview.",
   ],
   [
     "Does the planner include interest?",
@@ -144,68 +142,51 @@ function Header() {
   );
 }
 function OfficeHero() {
+  const dialog = useRef<HTMLDialogElement>(null);
   const movie = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [intro, setIntro] = useState(false);
   useEffect(() => {
-    const el = movie.current!;
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => {
-      if (reduced.matches) el.pause();
-      else void el.play().catch(() => setPlaying(false));
-    };
-    sync();
-    reduced.addEventListener("change", sync);
-    return () => reduced.removeEventListener("change", sync);
+    if (location.hash || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    try {
+      if (sessionStorage.getItem("hz-intro")) return;
+      sessionStorage.setItem("hz-intro", "1");
+    } catch { return; }
+    setIntro(true);
   }, []);
+  useEffect(() => {
+    const frame = dialog.current, film = movie.current;
+    if (!intro || !frame || !film) return;
+    frame.showModal();
+    const finish = () => setIntro(false);
+    const limit = window.setTimeout(finish, 7800);
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    reduced.addEventListener("change",finish);
+    film.muted = true;
+    void film.play().catch(finish);
+    return () => {
+      window.clearTimeout(limit);
+      reduced.removeEventListener("change",finish);
+      film.pause();
+      frame.close();
+    };
+  }, [intro]);
   return (
     <section className="cover">
-      <video
-        ref={movie}
-        muted
-        loop
-        playsInline
-        preload="none"
-        poster="/horizon-home/office.jpg"
-        aria-hidden="true"
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-      >
-        <source src="/horizon-home/office.mp4" type="video/mp4" />
-        <source
-          src="/horizon-home/office.webm"
-          type="video/webm"
-          onError={() => setFailed(true)}
-        />
-      </video>
+      {intro && <dialog className="hz-film" ref={dialog} onCancel={() => setIntro(false)} aria-label="Horizon introduction">
+        <video ref={movie} muted playsInline aria-hidden="true" poster="https://images.pexels.com/photos/11344562/pexels-photo-11344562.jpeg?auto=compress&cs=tinysrgb&w=1600">
+          <source src="https://videos.pexels.com/video-files/9046228/9046228-hd_1280_720_25fps.mp4" />
+          <source src="https://videos.pexels.com/video-files/9046228/9046228-hd_1280_720_30fps.mp4" />
+          <source src="https://www.pexels.com/download/video/9046228/" />
+        </video>
+        <div className="hz-title"><div inert><Brand /></div><span>Here for what’s ahead.</span></div>
+        <button type="button" onClick={() => setIntro(false)}>Skip intro <ArrowRight size={16}/></button>
+      </dialog>}
       <div>
-        <small>Horizon Finance US · Product preview</small>
-        <h1>
-          Money in
-          <br />
-          motion.
-        </h1>
-        <p>
-          From a morning coffee to a transfer across the Atlantic. Explore
-          everyday accounts, virtual cards and international payments.
-        </p>
-        <a className="pill" href="#cards">
-          Explore Horizon <ArrowRight size={18} />
-        </a>
+        <small>Horizon Finance US · Banking demo</small>
+        <h1>Here for<br/>what’s ahead.</h1>
+        <p>What can you spend today and still put away for a move? Explore checking, try a virtual card and work out a monthly savings plan.</p>
+        <a className="pill" href="#checking">Compare accounts <ArrowRight size={18} /></a>
       </div>
-      {!failed && (
-        <button
-          className="motion"
-          aria-label={playing ? "Pause video" : "Play video"}
-          onClick={() => {
-            const el = movie.current!;
-            if (el.paused) void el.play().catch(() => setFailed(true));
-            else el.pause();
-          }}
-        >
-          {playing ? <Pause size={18} /> : <Play size={18} />}
-        </button>
-      )}
     </section>
   );
 }
@@ -220,10 +201,9 @@ function Cards() {
       />
       <div>
         <small>Virtual cards · Design preview</small>
-        <h2>One card for the little things.</h2>
+        <h2>A card just for subscriptions.</h2>
         <p>
-          Picture a separate card for streaming, deliveries and online shopping.
-          Try the freeze control to see how a card pause would look.
+          Keep streaming, music and app renewals together. Try freezing the sample card below, then switch it back on.
         </p>
         <button className="pill" onClick={() => setFrozen(!frozen)}>
           {frozen ? <Unlock size={17} /> : <Lock size={17} />}
@@ -381,7 +361,7 @@ export default function Homepage() {
             className={saving ? "shot sea" : "shot gig"}
             role="img"
             aria-label={
-              saving ? "Waves at sea" : "A concert crowd under falling confetti"
+              saving ? "A couple unpacking in their new home" : "A woman using her phone at a café"
             }
           />
           <div>
@@ -400,13 +380,13 @@ export default function Homepage() {
             <div aria-live="polite">
               <h2>
                 {saving
-                  ? "Keep the coast in sight."
-                  : "Tickets go on sale at nine."}
+                  ? "Your first month in a new home."
+                  : "What’s left until payday?"}
               </h2>
               <p>
                 {saving
-                  ? "A weekend by the water starts with the first deposit. Work out how much to put away each month."
-                  : "Before you say yes to the group chat, check what’s left after rent, bills and your last night out."}
+                  ? "Add up the deposit, moving van and first grocery run. Then see how much to set aside each month before you get the keys."
+                  : "Start with your balance, then subtract rent, subscriptions and any purchases still pending. What’s left is your budget for the week."}
               </p>
             </div>
             <a href={saving ? "#savings" : "#guide"}>
@@ -445,10 +425,9 @@ export default function Homepage() {
         <Planner />
         <section id="guide" className="guide">
           <small>Getting started</small>
-          <h2>Before you apply.</h2>
+          <h2>Try the signup process.</h2>
           <p>
-            Walk through account selection, identity checks, tax residency and
-            document review using a fictional profile. No uploads needed.
+            Choose checking or savings, enter a made-up name and country, then review the sample document checklist. The demo stays in this tab.
           </p>
           <a className="pill" href={enrollment}>
             Preview sign-up <ArrowRight size={18} />
