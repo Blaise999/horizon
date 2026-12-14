@@ -36,10 +36,27 @@ const sections = [
     "Company",
     ["About Horizon", "#company"],
     ["Stamford address", "#address"],
-    ["Questions", "#questions"],
+    ["Customer stories", "#stories"],
+    ["Finance Q&A", "#questions"],
   ],
 ] as const;
 const faq = [
+  [
+    "Why is my grocery bill up if prices fell?",
+    "The Consumer Price Index tracks a broad mix of purchases, including rent, gas and food. A drop in gas prices can pull the average down even when the groceries you buy cost more.",
+  ],
+  [
+    "How can prices fall for the month but rise for the year?",
+    "Picture a basket that cost $100 last November, $105 in October and $104 this November. That’s $1 less than last month and $4 more than a year ago.",
+  ],
+  [
+    "What does a shorter mortgage term change?",
+    "For the same amount and fixed interest rate, a 15-year loan has higher monthly payments than a 30-year loan. You pay down the balance faster, so you pay less interest overall when the rate is positive.",
+  ],
+  [
+    "Why might a lender’s monthly estimate be higher?",
+    "The calculator covers the loan balance and interest. A lender’s estimate may also include property taxes, homeowners insurance and mortgage insurance. Check which costs each estimate includes.",
+  ],
   [
     "Can I use the virtual cards at checkout?",
     "The cards show Horizon’s design and freeze control. They have no usable payment credentials.",
@@ -167,8 +184,25 @@ function MotionHero() {
         <p>Manage everyday spending, try a virtual card and plan your first home with Horizon.</p>
         <a className="pill" href="#checking">Compare accounts <ArrowRight size={18}/></a>
       </div>
-      <div className="orbit" aria-hidden="true">
+      <div className="orbit" aria-hidden="true"
+        onPointerMove={event => {
+          if (!playing || event.pointerType === "touch") return;
+          const el = event.currentTarget;
+          const bounds = el.getBoundingClientRect();
+          const x = (event.clientX - bounds.left) / bounds.width;
+          const y = (event.clientY - bounds.top) / bounds.height;
+          el.style.setProperty("--tiltX", (0.5 - y) * 32 + "deg");
+          el.style.setProperty("--tiltY", (x - 0.5) * 42 + "deg");
+          el.style.setProperty("--shine", x * 100 + "% " + y * 100 + "%");
+        }}
+        onPointerLeave={event => {
+          for (const prop of ["--tiltX", "--tiltY", "--shine"]) event.currentTarget.style.removeProperty(prop);
+        }}>
+        <div className="fan">
+          <div className="backCard graphite" />
+          <div className="backCard sapphire" />
         <div className="metal"><b>Horizon</b><i/><span>••••　2048</span><em>VIRTUAL</em></div>
+        </div>
       </div>
       <button className="playback" aria-label={playing ? "Pause motion" : "Play motion"}
         onClick={() => playing ? film.current?.pause() : film.current?.play().catch(() => setPlaying(false))}>
@@ -216,10 +250,12 @@ function FinanceNews() {
       <div><small>December 2026</small><h2>U.S. finance news</h2></div>
       <div>
         <a href="https://www.bls.gov/news.release/archives/cpi_12102026.htm">
+          <i className="storyPhoto grocery" aria-hidden="true" />
           <span>Dec 10 · Bureau of Labor Statistics</span>
           U.S. consumer prices fell 0.1% in November, up 3.7% from a year earlier
         </a>
         <a href="https://www.bls.gov/news.release/archives/empsit_12042026.htm">
+          <i className="storyPhoto factory" aria-hidden="true" />
           <span>Dec 4 · Bureau of Labor Statistics</span>
           Payrolls barely changed in November as unemployment stood at 4.0%
         </a>
@@ -227,6 +263,36 @@ function FinanceNews() {
     </section>
   );
 }
+const stories = [
+  ["Maya", "First-time homebuyer", "I kept looking at the listing price. Switching between 15 and 30 years finally gave me a monthly number I could compare with my rent."],
+  ["Andre", "Freelance photographer", "My editing software renews every year. I like having one card for subscriptions so I know where to look when a charge shows up."],
+  ["Jo", "Graduate student", "I tried saving $75 a month for a $600 move. Eight months felt a lot more concrete than ‘sometime next year.’"],
+];
+
+function CustomerStories() {
+  const [index, setIndex] = useState(0);
+  const [name, role, quote] = stories[index];
+  return (
+    <section id="stories" className="scene">
+      <div>
+        <small>Fictional customer stories</small>
+        <h2>In their words.</h2>
+        <div className="voices">
+          {stories.map(([person], i) => (
+            <button key={person} aria-pressed={index === i} onClick={() => setIndex(i)}>{person}</button>
+          ))}
+        </div>
+      </div>
+      <div aria-live="polite">
+        <figure key={name}>
+          <blockquote>“{quote}”</blockquote>
+          <figcaption>{name} · {role}</figcaption>
+        </figure>
+      </div>
+    </section>
+  );
+}
+
 function Cards() {
   const [frozen, setFrozen] = useState(false);
   return (
@@ -462,6 +528,7 @@ export default function Homepage() {
         <Planner />
         <Mortgage />
         <FinanceNews />
+        <CustomerStories />
         <section id="guide" className="guide">
           <small>Getting started</small>
           <h2>Try the signup process.</h2>
@@ -473,7 +540,7 @@ export default function Homepage() {
           </a>
         </section>
         <section className="scene questions" id="questions">
-          <h2>Good to know.</h2>
+          <h2>Finance Q&A</h2>
           <div>
             {faq.map(([q, a]) => (
               <details key={q}>

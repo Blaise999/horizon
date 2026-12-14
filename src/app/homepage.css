@@ -486,8 +486,14 @@
 .hz .playback {position:absolute;right:var(--edge);bottom:32px;border:1px solid #fff8;border-radius:50%;padding:13px;background:#0004}
 .loanBox {background:#152341;padding:clamp(24px,4vw,60px);border-radius:28px}
 .hz .loanBox output {display:block;font:bold clamp(32px,4vw,66px) Arial;letter-spacing:-.06em;margin-bottom:12px}
-.hz #news {background:#e8f2ff;color:#101930}
-.hz #news a {display:grid;padding:24px 0;border-top:1px solid #8092ad;font:bold clamp(22px,2vw,36px)/1.14 Arial;letter-spacing:-.04em}
+.hz #news {display:block;background:#e8f2ff;color:#101930}
+.hz #news a {
+  display:grid;
+  gap:14px;
+  align-content:start;
+  font:bold clamp(22px,2vw,36px)/1.14 Arial;
+  letter-spacing:-.04em;
+}
 .hz #news span {font:15px Arial;letter-spacing:0;color:#43587c}
 @media(max-width:760px){
 .hz .notice {flex-direction:column;gap:0;font-size:12px}
@@ -495,4 +501,74 @@
 .hz .motionHero {grid-template-columns:1fr;gap:50px;padding-top:150px;padding-bottom:92px}
 .hz .motionHero h1 {font-size:15vw}
 .metal {width:min(78%,360px);font-size:min(6vw,32px)}
+}
+
+.hz #news > div:last-child {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));
+  gap:40px;
+  margin-top:48px;
+}
+.storyPhoto {
+  display:block;
+  aspect-ratio:2;
+  border-radius:20px;
+  background:#294464 url("/horizon-home/news.webp") center top / 100% 200% no-repeat;
+  transition:transform .4s ease;
+}
+.storyPhoto.factory {background-position:center bottom}
+#news a:hover .storyPhoto {transform:translateY(-6px)}
+.hz #stories {background:linear-gradient(115deg,#0b1836,#1037a0)}
+.voices {display:flex;flex-wrap:wrap;gap:10px;margin-top:36px}
+.hz .voices button {padding:11px 20px;border-radius:32px;border:1px solid #ffffff80}
+.hz .voices [aria-pressed=true] {background:white;color:#0b1836}
+#stories figure,#stories blockquote {margin:0}
+#stories blockquote {font:clamp(26px,2.5vw,44px)/1.18 Georgia,serif;letter-spacing:-.035em}
+#stories figcaption {margin-top:24px;color:#cfdeff}
+.fan {
+  display:grid;
+  place-items:center;
+  width:92%;
+  transform:rotateX(var(--tiltX,0deg)) rotateY(var(--tiltY,0deg));
+  transform-style:preserve-3d;
+  transition:transform .35s ease-out;
+}
+.fan > * {grid-area:1/1}
+.backCard {
+  width:90%;
+  aspect-ratio:1.59;
+  border-radius:6% / 10%;
+  box-shadow:inset 0 1px 2px #fff9,0 18px 36px #020b3066;
+  background:linear-gradient(135deg,#818ca6,#0e1526 65%,#414455);
+  animation:spread 8s cubic-bezier(.62,0,.24,1) infinite paused;
+  --direction:-1;
+}
+.backCard.sapphire {
+  --direction:1;
+  background:linear-gradient(115deg,#70ddff,#2158ff 45%,#111d83);
+}
+.running .backCard {animation-play-state:running}
+.metal:before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:radial-gradient(ellipse at var(--shine,35% 22%),#fff9,transparent 52%),
+    repeating-linear-gradient(0deg,#ffffff14 0 1px,transparent 1px 3px);
+}
+@keyframes spread {
+  0%,100% {transform:translateZ(-18px) rotateY(-24deg) rotateZ(-14deg)}
+  24%,72% {transform:translate3d(calc(var(--direction) * 11%),calc(var(--direction) * 24%),-30px) rotateZ(calc(var(--direction) * 22deg))}
+  50% {transform:translateZ(-12px) translateY(-9%) rotateY(22deg) rotateX(14deg) rotateZ(10deg)}
+}
+@media(max-width:760px){
+  .backCard {width:min(78%,360px)}
+  .hz .motionHero {gap:clamp(80px,20vw,135px);padding-bottom:150px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #stories figure {animation:voiceIn .38s ease-out}
+}
+@keyframes voiceIn {from {opacity:0;transform:translateY(14px)}}
+@media(prefers-reduced-motion:reduce){
+  .storyPhoto,.fan {transition:none}
+  #news a:hover .storyPhoto {transform:none}
 }
