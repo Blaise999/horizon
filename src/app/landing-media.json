@@ -1,0 +1,18 @@
+{
+  "desktop": {
+    "intro": "/horizon-home/campaign/7251243.webm",
+    "hero": "/horizon-home/campaign/5981346.webm",
+    "stories": [
+      "/horizon-home/campaign/4554444.webm",
+      "/horizon-home/campaign/7308058.webm"
+    ]
+  },
+  "mobile": {
+    "intro": "/horizon-home/campaign/6327106.webm",
+    "hero": "/horizon-home/campaign/7288127.webm",
+    "stories": [
+      "/horizon-home/campaign/4554461.webm",
+      "/horizon-home/campaign/17038129.webm"
+    ]
+  }
+}
