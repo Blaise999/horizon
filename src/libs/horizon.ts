@@ -5,7 +5,7 @@ import type { TransferDraft } from "./transfer-engine";
 export type Profile = {
   id: string; email: string; first_name: string; last_name: string; phone: string;
   application_status: "pending" | "approved" | "rejected"; requested_product: "checking" | "savings";
-  view_only?: boolean; role: "user" | "admin"; avatar_url: string | null; onboarding_complete: boolean;
+  view_only?: boolean; access_reason?:string|null;access_event?:string|null; role: "user" | "admin"; avatar_url: string | null; onboarding_complete: boolean;
   preferences: Record<string, unknown>; created_at: string;
 };
 export type Account = { id: string; user_id: string; kind: "checking" | "savings"; balance: number; currency: "USD" };
@@ -19,7 +19,7 @@ export type Transaction = {
   description: string; category: string; transfer_id: string | null; created_at: string;
   status: "pending" | "posted" | "rejected"; posted_at: string | null;
 };
-export type Notice = { id: string; title: string; message: string; read_at: string | null; created_at: string };
+export type Notice = {ticket_id?:string|null; id: string; title: string; message: string; read_at: string | null; created_at: string };
 
 export async function currentProfile(): Promise<Profile> {
   const client = supabase();
@@ -98,7 +98,7 @@ export async function getAdminData() {
     client.from("profiles").select("*").order("created_at",{ ascending:false }).limit(500),
     client.from("accounts").select("*").limit(1000),
     client.from("transfers").select("*").order("created_at",{ ascending:false }).limit(500),
-    client.from("transactions").select("*").eq("status","posted").order("created_at",{ ascending:false }).limit(500),
+    client.from("transactions").select("*").order("created_at",{ ascending:false }).limit(500),
     client.from("admin_audit").select("*").order("created_at",{ ascending:false }).limit(100),
   ]);
   return {

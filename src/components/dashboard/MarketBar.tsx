@@ -1,4 +1,5 @@
 "use client";
+import RailIcon from "@/components/dashboard/RailIcon";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { networks } from "@/libs/transfer-engine";
@@ -35,7 +36,7 @@ export default function MarketBar() {
           key={symbol}
           href={"/dashboard/transfers?rail=crypto&asset=" + symbol}
         >
-          {symbol}{" "}
+          <span><RailIcon rail="crypto" asset={symbol}/>{symbol}</span>
           <b>
             {prices?.[symbol]?.toLocaleString("en-US", {
               style: "currency",

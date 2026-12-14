@@ -114,4 +114,60 @@ assert.equal(
 console.log(
   "PASS: 13 rails, decisions, balance, notices, access, desk isolation, email throttle",
 );
+const ticket = await scalar(
+  "public.horizon_ticket('create',null,'Account question','Please check this record')",
+);
+const thread = (action) =>
+  `select public.horizon_ticket('${action}','${ticket}',null,'Test response')`;
+await person(2);
+await deny(thread("reply"));
+assert.equal(Number(await scalar("count(*) from public.support_posts")), 0);
+const setBalance = `select public.horizon_set_balance('${user}','checking',930,955.10,'Correction')`;
+await deny(setBalance);
+await person(1);
+await sql(setBalance);
+await assert.rejects(db.exec(setBalance), /Balance changed/);
+await sql(thread("reply"));
+await sql(thread("close"));
+await person(3);
+await assert.rejects(db.exec(thread("reply")), /Invalid ticket/);
+await sql(thread("reopen"));
+assert.equal(Number(await scalar("balance from public.accounts")), 955.1);
+assert.equal(Number(await scalar("count(*) from public.support_posts")), 2);
+assert.equal(
+  Number(
+    await scalar(
+      "count(*) from public.notifications where ticket_id is not null",
+    ),
+  ),
+  2,
+);
+await sql("select public.horizon_mark_all_read()");
+assert.equal(
+  Number(
+    await scalar("count(*) from public.notifications where read_at is null"),
+  ),
+  0,
+);
+await person(1);
+await sql(
+  `select public.horizon_set_view_only('${user}',true,'Internal note','Unusual sign-in activity')`,
+);
+await person(3);
+await deny(thread("reply"));
+assert.equal(
+  await scalar("access_reason from public.profiles"),
+  "Unusual sign-in activity",
+);
+assert.equal(
+  Number(
+    await scalar(
+      "count(*) from public.notifications where message like '%Internal note%'",
+    ),
+  ),
+  0,
+);
+console.log(
+  "PASS: support, exact balance, stale update, notices, private reasons",
+);
 await db.close();
