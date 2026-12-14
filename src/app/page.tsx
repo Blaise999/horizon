@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
-import HorizonHome from "./horizon-editorial";
+import HorizonHome from "./homepage";
 
 export const metadata: Metadata = {
-  title: "Horizon Finance US | Account access and financial news",
-  description: "Sign in to Horizon, manage account requests, or read financial news from U.S. companies.",
+  title: "Horizon Finance US | Explore checking, savings and transfers",
+  description:
+    "Try a sample Horizon account, track a transfer request and plan your savings with interactive tools.",
 };
-export default function Page() { return <HorizonHome />; }
+export default function Page() {
+  return <HorizonHome />;
+}
