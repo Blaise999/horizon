@@ -4,7 +4,9 @@ import { getCustomerData, type CustomerData } from "@/libs/horizon";
 import { useWorkspaceProfile } from "./useWorkspaceProfile";
 export function useCustomer() {
   const { profile } = useWorkspaceProfile();
-  const id = profile?.id;
+  // Fetch as soon as approval arrives, even if the pending page is still open.
+  const id = profile?.role === "admin" || profile?.application_status === "approved"
+    ? profile.id : undefined;
   const [data, setData] = useState<CustomerData | null>(null),
     [loading, setLoading] = useState(true),
     [error, setError] = useState("");
