@@ -139,12 +139,6 @@
   border-radius: 28px;
   background: center/cover;
 }
-.hz .gig {
-  background-image: url("https://images.pexels.com/photos/12953625/pexels-photo-12953625.jpeg?auto=compress&cs=tinysrgb&w=1600");
-}
-.hz .sea {
-  background-image: url("https://images.pexels.com/photos/36729683/pexels-photo-36729683.jpeg?auto=compress&cs=tinysrgb&w=1600");
-}
 .hz .switch {
   margin: 25px 0 36px;
 }
@@ -531,9 +525,6 @@ html:has(.hzOpening[open]) {overflow:hidden}
 .hzOpening .hzMark .hf-wordmark {font-size:clamp(44px,8vw,126px);letter-spacing:-.065em;gap:.22em}
 .hzOpening .hzMark svg {width:1.36em}
 .hzOpening .hzMark small {font-size:.24em;letter-spacing:.27em}
-.hzOpening .hzMark,.hzOpening.phase2 strong {animation:hzRise .66s cubic-bezier(.16,.84,.24,1) both}
-.hzOpening strong {font-size:clamp(34px,8vw,120px);letter-spacing:-.074em}
-.hzOpening.phase3 {animation:hzExit .46s both}
 .hzOpening button,.hzControls button {color:white;border:1px solid #ffffff70;background:#0005;backdrop-filter:blur(15px);height:46px;justify-content:center;border-radius:32px}
 .hzOpening button {position:absolute;bottom:6%;right:var(--edge);padding:0 18px;font-size:14px}
 .hzFilm {position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;padding:165px var(--edge) 95px;min-height:100svh;background:#051426}
@@ -584,11 +575,59 @@ html:has(.hzOpening[open]) {overflow:hidden}
 .headlines span {font-size:14px;opacity:.82}
 .hz .voices {display:grid;grid-template-columns:repeat(5,1fr);max-width:360px;gap:8px;margin-top:32px}
 .hz .voices button {border-radius:50%;border:2px solid transparent;padding:3px;min-width:0}
-.hz .voices img {display:block;border-radius:50%;background:#b2daff;width:100%;height:auto}
-.hz .voices button:nth-child(3n) img {background:#fcc99f}
-.hz .voices button:nth-child(3n+2) img {background:#c8bbff}
 .hz .voices button[aria-pressed=true] {border-color:white}
 .hz .nextVoice {border-color:#ffffff75;margin-top:25px}
 .hz header {background:linear-gradient(#030405e6, #03040566 72%, transparent)}
 .hz .hzTrip .hzFrame {background:#071632}
 .hz .hzOpening button:focus-visible {outline:3px solid #a3d9ff}
+
+.hzOpening {background:#08090b url('/horizon-home/campaign/7251243.webp') center/cover}
+.hzOpening[open] {animation:hzExit .36s ease 2.46s forwards}
+.hzOpening video {filter:brightness(.56)}
+.hzOpening .hzMark {display:grid;justify-items:center;gap:24px;position:relative;text-shadow:0 2px 26px #0004}
+.hzOpening .hzMark .hf-wordmark {animation:hzRise .45s ease both}
+.hzOpening .hzMark strong {animation:hzRise .52s .32s both;font:500 clamp(22px,3vw,50px)/1 Arial;letter-spacing:-.052em}
+.hz .hzAccountFilm {position:relative;overflow:hidden;margin:0;background:#15223a}
+.hzAccountFilm video {width:100%;height:100%;object-fit:cover}
+.hzAccountFilm figcaption {position:absolute;bottom:7%;left:7%;right:7%;background:#090d17cc;backdrop-filter:blur(20px);padding:24px;border-radius:24px;line-height:1.25}
+.hzAccountFilm figcaption b {display:block;font-size:clamp(23px,2.4vw,40px);letter-spacing:-.04em;margin:8px 0 18px}
+.hzAccountFilm figcaption span {display:block;height:7px;background:#92f2ff;border-radius:12px;transform-origin:left}
+.hz .headlines a {overflow:hidden;justify-content:flex-start;gap:18px}
+.hz .headlines a span {margin-top:auto}
+.hz .hzHeadlinePhoto {margin:-26px -26px 4px;width:calc(100% + 52px);max-width:none;height:auto;aspect-ratio:16/9;object-fit:cover}
+.hzPortrait {display:block;border-radius:50%;background:url('/horizon-home/portraits.webp') no-repeat;background-size:400% 400%;width:100%;aspect-ratio:1}
+.hz #stories figure .hzPortrait {width:108px;margin-bottom:24px}
+.hz #stories p {font-size:16px}
+.hz .hzSplit {background:radial-gradient(ellipse at 76% 50%,#102964,#070914 64%);overflow:hidden}
+.hzSplit label {display:grid;grid-template-columns:1fr auto;font-size:18px;margin-top:24px}
+.hzSplit input[type=range] {grid-column:1/-1;accent-color:#a6fbf1;width:100%;padding:0;margin-top:10px;cursor:pointer}
+.hzWheel {position:relative;max-width:520px;margin:auto;isolation:isolate}
+.hzWheel svg {transform:rotate(-90deg);width:100%;filter:drop-shadow(-9px 6px 14px #04061866)}
+.hzWheel circle,.hzBreakdown dl>div {color:#558aff;transition:stroke-dasharray .24s,stroke-dashoffset .24s}
+.hzWheel circle:nth-child(2),.hzBreakdown dl>div:nth-child(2) {color:#cfb8ff}
+.hzWheel circle:nth-child(3),.hzBreakdown dl>div:nth-child(3) {color:#92fff3}
+.hzWheel>div {position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.hzWheel strong {font-size:clamp(34px,4.4vw,74px);letter-spacing:-.07em}
+.hzBreakdown dl {display:flex;justify-content:space-around;gap:6px;font-size:clamp(13px,1.22vw,20px)}
+.hzBreakdown dd {margin:4px 0;font-size:1.45em;font-weight:bold}
+@media(max-width:760px){
+ .hzOpening {background-image:url('/horizon-home/campaign/6327106.webp')}
+ .hz .hzSplit {background:linear-gradient(#08090b,#102459)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .hzAccountFilm figcaption {animation:hzRise .5s both}
+ .hzAccountFilm figcaption span {animation:hzFill .85s .2s both}
+ .hzTrip video {animation:hzRise .36s ease-out both}
+ .hzSplit.revealed .hzWheel svg {animation:hzRoll 1.3s cubic-bezier(.17,.83,.26,1) both}
+ .hzSplit.revealed .hzBreakdown dl>div {animation:hzRise .56s .35s both}
+ .hzSplit.revealed .hzBreakdown dl>div:nth-child(2) {animation-delay:.5s}
+ .hzSplit.revealed .hzBreakdown dl>div:nth-child(3) {animation-delay:.65s}
+ @supports(animation-timeline:view()){
+ .hz .scene:not(#news) h2,.hz .hzTrip h2 {animation:hzEnter linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
+ .hz .cards .orbit {animation:hzFan linear both;animation-timeline:view();animation-range:entry 0% cover 48%}
+ }
+}
+@keyframes hzFill {from{transform:scaleX(0)}}
+@keyframes hzRoll {from{opacity:0;transform:rotate(-300deg) scale(.5)}}
+@keyframes hzEnter {from{opacity:.2;translate:0 38px}}
+@keyframes hzFan {from{transform:perspective(850px) rotateX(42deg) rotateZ(24deg) scale(.6)}}

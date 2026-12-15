@@ -14,7 +14,7 @@ import Brand from "@/components/EditorialWordmark";
 import { login, enrollment } from "./horizon-content";
 import "./homepage.css";
 import { FinanceNews, CustomerStories } from "./LandingEditorial";
-import { LandingMotion } from "./LandingMotion";
+import { AccountClip, Paycheck, LandingMotion } from "./LandingMotion";
 
 const sections = [
   [
@@ -376,13 +376,7 @@ export default function Homepage() {
       <main>
         <LandingMotion />
         <section id="checking" className="scene compare">
-          <div
-            className={saving ? "shot sea" : "shot gig"}
-            role="img"
-            aria-label={
-              saving ? "A couple unpacking in their new home" : "A woman using her phone at a café"
-            }
-          />
+          <AccountClip saving={saving}/>
           <div>
             <small>Personal accounts</small>
             <div className="switch">
@@ -415,6 +409,7 @@ export default function Homepage() {
           </div>
         </section>
         <Cards />
+        <Paycheck />
         <Transfers />
         <section id="transfers" className="scene flow">
           <div>

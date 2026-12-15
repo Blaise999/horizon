@@ -1,18 +1,18 @@
 {
   "desktop": {
-    "intro": "/horizon-home/campaign/7251243.webm",
-    "hero": "/horizon-home/campaign/5981346.webm",
+    "intro": "/horizon-home/campaign/7251243.mp4",
+    "hero": "/horizon-home/campaign/5981346.mp4",
     "stories": [
-      "/horizon-home/campaign/4554444.webm",
-      "/horizon-home/campaign/7308058.webm"
+      "/horizon-home/campaign/4554444.mp4",
+      "/horizon-home/campaign/7308058.mp4"
     ]
   },
   "mobile": {
-    "intro": "/horizon-home/campaign/6327106.webm",
-    "hero": "/horizon-home/campaign/7288127.webm",
+    "intro": "/horizon-home/campaign/6327106.mp4",
+    "hero": "/horizon-home/campaign/7288127.mp4",
     "stories": [
-      "/horizon-home/campaign/4554461.webm",
-      "/horizon-home/campaign/17038129.webm"
+      "/horizon-home/campaign/4554461.mp4",
+      "/horizon-home/campaign/17038129.mp4"
     ]
   }
 }

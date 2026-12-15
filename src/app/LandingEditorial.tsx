@@ -58,6 +58,14 @@ export function FinanceNews() {
             target="_blank"
             rel="noopener noreferrer"
           >
+            <Image
+              className="hzHeadlinePhoto"
+              unoptimized
+              width={640}
+              height={360}
+              src={item.photo}
+              alt=""
+            />
             <div>
               {item.topic}
               <ArrowUpRight size={22} />
@@ -146,22 +154,26 @@ const voices = [
   name,
   city,
   quote,
-  face: "/horizon-home/voices/" + i + ".svg",
+  face: i,
 }));
 
 export function CustomerStories() {
   const [people, setPeople] = useState(voices);
   const [index, setIndex] = useState(0);
   useEffect(() => {
-    const frame = requestAnimationFrame(() => setPeople(shuffle(voices)));
+    const faces = shuffle(Array.from({ length: 16 }, (_, i) => i));
+    const frame = requestAnimationFrame(() =>
+      setPeople(shuffle(voices).map((v, i) => ({ ...v, face: faces[i] }))),
+    );
     return () => cancelAnimationFrame(frame);
   }, []);
   const active = people[index];
   return (
     <section id="stories" className="scene">
       <div>
-        <small>Illustrative quotes · Fictional profiles</small>
+        <small>Fictional profiles · AI portraits</small>
         <h2>Across the U.S.</h2>
+        <p>Illustrative comments about the Horizon preview.</p>
         <div className="voices">
           {people.map((v, i) => (
             <button
@@ -170,13 +182,14 @@ export function CustomerStories() {
               aria-pressed={i === index}
               onClick={() => setIndex(i)}
             >
-              <Image unoptimized width={48} height={48} alt="" src={v.face} />
+              <Portrait face={v.face} />
             </button>
           ))}
         </div>
       </div>
       <div aria-live="polite">
         <figure key={active.name}>
+          <Portrait face={active.face} />
           <blockquote className="storyText">“{active.quote}”</blockquote>
           <figcaption>
             {active.name} · {active.city}
@@ -190,5 +203,21 @@ export function CustomerStories() {
         </button>
       </div>
     </section>
+  );
+}
+
+function Portrait({ face }: { face: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="hzPortrait"
+      style={{
+        backgroundPosition:
+          ((face % 4) * 100) / 3 +
+          "% " +
+          (Math.floor(face / 4) * 100) / 3 +
+          "%",
+      }}
+    />
   );
 }
