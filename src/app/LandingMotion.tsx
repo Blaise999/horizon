@@ -32,7 +32,7 @@ function Intro({ finish }: { finish: () => void }) {
       return () => cancelAnimationFrame(id);
     }
     dialog.showModal();
-    const timer = setTimeout(finish, 2850);
+    const timer = setTimeout(finish, 2100);
     return () => {
       clearTimeout(timer);
       dialog.close();
@@ -248,7 +248,7 @@ export function LandingMotion({ story = false }: { story?: boolean }) {
   return (
     <>
       {!done && <Intro finish={finish} />}
-      <Scene story={story} mobile={!!mobile} reduced={reduced !== false} />
+      <Scene story={story} mobile={!!mobile} reduced={!done || reduced !== false} />
     </>
   );
 }

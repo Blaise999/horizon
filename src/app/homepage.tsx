@@ -370,11 +370,26 @@ function Planner() {
 }
 export default function Homepage() {
   const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(entries => {
+      for (const {target, isIntersecting} of entries) {
+        if (target.id === "cards") target.classList.toggle("inView", isIntersecting);
+        else if (isIntersecting) {
+          target.classList.add("mediaReady");
+          observer.unobserve(target);
+        }
+      }
+    }, {rootMargin: "220px"});
+    document.querySelectorAll(".hz :is(.world,.coin,.guide,.road,#stories,#cards)")
+      .forEach(node => observer.observe(node));
+    return () => observer.disconnect();
+  }, []);
   return (
     <div className="hz">
       <Header />
       <main>
         <LandingMotion />
+        <Cards />
         <section id="checking" className="scene compare">
           <AccountClip saving={saving}/>
           <div>
@@ -408,7 +423,6 @@ export default function Homepage() {
             </a>
           </div>
         </section>
-        <Cards />
         <Paycheck />
         <Transfers />
         <section id="transfers" className="scene flow">

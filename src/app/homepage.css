@@ -447,9 +447,9 @@
 .hz .notice {position:absolute;bottom:100%;inset-inline:0;height:48px;background:#bce6ff;color:#04112c;display:flex;align-items:center;justify-content:center;gap:16px;font-size:14px}
 .hz .notice strong {font-size:20px;letter-spacing:-.04em}
 .orbit {perspective:1100px;display:grid;place-items:center}
-.metal {width:90%;aspect-ratio:1.59;position:relative;overflow:hidden;border-radius:6% / 10%;background:linear-gradient(125deg,#effaff,#9bb8de 31%,#ecfaff 52%,#6989b8 96%);box-shadow:inset 0 2px 3px #fff,0 4px #7897bb,0 35px 65px #0007;color:#112447;transform:rotateY(-24deg) rotateZ(-14deg);font-size:clamp(23px,3vw,50px);animation:floatCard 8s ease-in-out infinite paused}
+.metal {width:90%;aspect-ratio:1.59;position:relative;overflow:hidden;border-radius:6% / 10%;background:linear-gradient(125deg,#effaff,#9bb8de 31%,#ecfaff 52%,#6989b8 96%);box-shadow:inset 0 2px 3px #fff,0 4px #7897bb,0 35px 65px #0007;color:#112447;transform:rotateY(-24deg) rotateZ(-14deg);font-size:clamp(23px,3vw,50px);animation:floatCard 5s ease-in-out infinite paused}
 .metal:after {content:"";position:absolute;inset:-100%;background:linear-gradient(115deg,transparent 42%,#ffffffad,transparent 58%);animation:sweep 4s ease-in-out infinite paused}
-.running .metal,.running .metal:after {animation-play-state:running}
+.inView .running .metal,.inView .running .metal:after {animation-play-state:running}
 .metal :is(b,i,span,em) {position:absolute;left:8%}
 .metal b {top:9%;letter-spacing:-.07em}
 .metal i {top:46%;width:15%;height:18%;border-radius:18%;border:1px solid #65788e;background:repeating-linear-gradient(0deg,#fff5 0 28%,#536580 30% 32%),linear-gradient(135deg,#aaa,#eee)}
@@ -485,14 +485,14 @@
   border-radius:6% / 10%;
   box-shadow:inset 0 1px 2px #fff9,0 18px 36px #020b3066;
   background:linear-gradient(135deg,#818ca6,#0e1526 65%,#414455);
-  animation:spread 8s cubic-bezier(.62,0,.24,1) infinite paused;
+  animation:spread 5s cubic-bezier(.62,0,.24,1) infinite paused;
   --direction:-1;
 }
 .backCard.sapphire {
   --direction:1;
   background:linear-gradient(115deg,#70ddff,#2158ff 45%,#111d83);
 }
-.running .backCard {animation-play-state:running}
+.inView .running .backCard {animation-play-state:running}
 .metal:before {
   content:"";
   position:absolute;
@@ -532,7 +532,7 @@ html:has(.hzOpening[open]) {overflow:hidden}
 .hzFrame>* {animation:hzDrift 18s ease-in-out infinite alternate paused}
 .hzFilm:before {content:'';position:absolute;inset:0;background:linear-gradient(90deg,#040a18de,transparent 86%),linear-gradient(0deg,#08090ba6,transparent 40%);z-index:-2}
 .hzArc {width:57%;position:absolute;right:0;top:50%;translate:0 -46%;z-index:-1;filter:drop-shadow(0 0 6px #8de5ff)}
-.hzArc path {stroke-dasharray:1;animation:hzTrace 8s ease-in-out infinite paused}
+.hzArc path {stroke-dasharray:1;animation:hzTrace 4s ease-in-out infinite paused}
 .isMoving :is(.hzFrame>*,.hzArc path) {animation-play-state:running}
 .hz .hzLead h1 {font-size:clamp(68px,9.7vw,166px);line-height:.9;text-transform:none;margin:0;font-weight:700}
 .hz .hzCaption p {max-width:33ch;color:white}
@@ -582,7 +582,7 @@ html:has(.hzOpening[open]) {overflow:hidden}
 .hz .hzOpening button:focus-visible {outline:3px solid #a3d9ff}
 
 .hzOpening {background:#08090b url('/horizon-home/campaign/7251243.webp') center/cover}
-.hzOpening[open] {animation:hzExit .36s ease 2.46s forwards}
+.hzOpening[open] {animation:hzExit .36s ease 1.73s forwards}
 .hzOpening video {filter:brightness(.56)}
 .hzOpening .hzMark {display:grid;justify-items:center;gap:24px;position:relative;text-shadow:0 2px 26px #0004}
 .hzOpening .hzMark .hf-wordmark {animation:hzRise .45s ease both}
@@ -631,3 +631,16 @@ html:has(.hzOpening[open]) {overflow:hidden}
 @keyframes hzRoll {from{opacity:0;transform:rotate(-300deg) scale(.5)}}
 @keyframes hzEnter {from{opacity:.2;translate:0 38px}}
 @keyframes hzFan {from{transform:perspective(850px) rotateX(42deg) rotateZ(24deg) scale(.6)}}
+
+/* Defer the large decorative images until their sections approach the viewport. */
+.hz :is(.road,.guide,.world,.coin):not(.mediaReady),
+.hz #stories:not(.mediaReady) .hzPortrait {background-image:none}
+.hz .hzArc {filter:none}
+.hzArc path {stroke-width:2.5}
+.hzLead:not(.isMoving) .hzArc {opacity:.5}
+@media(prefers-reduced-motion:no-preference){
+ .hzLead.isMoving .hzCaption {animation:hzCaptionIn .65s cubic-bezier(.2,.8,.25,1) both}
+ .hzLead.isMoving .hzArc {animation:hzOrbitIn 1.2s cubic-bezier(.2,.8,.25,1) both}
+}
+@keyframes hzCaptionIn {from {transform:translateY(32px);opacity:.2}}
+@keyframes hzOrbitIn {from {transform:scale(.65) translateY(20%);opacity:.15}}
