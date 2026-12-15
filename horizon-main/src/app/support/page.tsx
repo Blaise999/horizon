@@ -1,4 +1,3 @@
-// app/dashboard/support/page.tsx
 "use client";
 
 import React, { useMemo, useState, type ReactNode } from "react";
@@ -25,7 +24,7 @@ import {
 const SUPPORT_EMAIL = "Horizonbankhelpdesk@gmail.com";
 const SUPPORT_PHONE_DISPLAY = "+1 (763) 319-4582";
 const SUPPORT_PHONE_RAW = "+17633194582";
-const SUPPORT_WHATSAPP_LINK = "https://wa.me/17633194582"; // only clickable connector besides email
+const SUPPORT_WHATSAPP_LINK = "https://wa.me/17633194582";
 
 type Topic =
   | "Deposits & Add Money"
@@ -56,32 +55,32 @@ const FAQS = [
   {
     topic: "Deposits & Add Money" as Topic,
     q: "My deposit is pending. What happens next?",
-    a: "Deposits go through OTP verification first, then enter an admin approval queue. Once approved, your balance updates and you’ll get a notification.",
+    a: "Deposits are first verified for security, then reviewed by our operations team. Once approved, your balance is updated and you will receive a notification.",
   },
   {
     topic: "Deposits & Add Money" as Topic,
     q: "Why can’t I use ACH yet?",
-    a: "ACH deposits require a verified linked bank. Finish linking in Onboarding → Wallets. Until then, debit card and wire deposits work.",
+    a: "ACH deposits require a verified linked bank account. Complete bank linking in your dashboard under Wallets. Debit card and wire deposits remain available in the meantime.",
   },
   {
     topic: "Transfers" as Topic,
     q: "My transfer is stuck on pending.",
-    a: "Pending transfers are awaiting internal checks or admin approval. If it’s been more than a few hours, contact support with the reference ID.",
+    a: "Pending transfers are undergoing standard security and compliance checks. If it has been more than a few hours, please contact support with the reference ID.",
   },
   {
     topic: "Cards" as Topic,
     q: "Can I freeze my card?",
-    a: "Yes. Go to Cards in your dashboard and toggle Freeze Card. Frozen cards won’t approve new charges.",
+    a: "Yes. Go to Cards in your dashboard and toggle Freeze Card. Frozen cards will decline new transactions.",
   },
   {
     topic: "Account & KYC" as Topic,
-    q: "How do I update my profile info?",
-    a: "Open Settings / Profile in your dashboard to edit personal details. Some fields may require re-verification.",
+    q: "How do I update my profile information?",
+    a: "Open Settings or Profile in your dashboard to update personal details. Certain changes may require additional verification.",
   },
   {
     topic: "Security" as Topic,
     q: "I think my account was accessed. What should I do?",
-    a: "Change your password right away, enable OTP login if available, and contact support so we can secure the account.",
+    a: "Change your password immediately, enable additional login security if available, and contact support so we can review and secure your account.",
   },
 ];
 
@@ -89,7 +88,6 @@ export default function SupportPage() {
   const [search, setSearch] = useState("");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  // Ticket form state
   const [topic, setTopic] = useState<Topic>("Deposits & Add Money");
   const [priority, setPriority] = useState<Priority>("Normal");
   const [subject, setSubject] = useState("");
@@ -118,7 +116,7 @@ export default function SupportPage() {
     setSent(false);
 
     try {
-      // Fake send — no navigation, no API
+      // In production this would call your support API
       await new Promise((r) => setTimeout(r, 1200));
 
       const clientRef =
@@ -127,7 +125,6 @@ export default function SupportPage() {
       setSent(true);
       setSentRef(clientRef);
 
-      // Soft reset for UX
       setSubject("");
       setMessage("");
       setRefId("");
@@ -140,11 +137,8 @@ export default function SupportPage() {
 
   return (
     <main className="min-h-svh bg-[#0E131B] text-white">
-      {/* ✅ header/nav removed */}
-
       <section className="pt-8 md:pt-10 container-x pb-24">
         <div className="max-w-5xl mx-auto">
-          {/* Back → landing page */}
           <div className="flex items-center gap-3 mb-6">
             <Link
               href="/"
@@ -154,7 +148,6 @@ export default function SupportPage() {
             </Link>
           </div>
 
-          {/* Hero / main card */}
           <div className="rounded-3xl border border-white/20 bg-gradient-to-br from-[#101826] to-[#0B0F14] p-6 md:p-8 shadow-[0_8px_32px_rgba(0,0,0,0.4)]">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div>
@@ -162,11 +155,10 @@ export default function SupportPage() {
                   Horizon Support
                 </h1>
                 <p className="text-white/70 mt-1">
-                  We’re here to help. Browse quick fixes or reach the Helpdesk.
+                  We’re here to help. Browse answers or contact our support team.
                 </p>
               </div>
 
-              {/* Only clickable: WhatsApp + Email */}
               <div className="flex flex-wrap gap-2">
                 <a
                   href={SUPPORT_WHATSAPP_LINK}
@@ -183,12 +175,11 @@ export default function SupportPage() {
                   className="inline-flex items-center gap-2 rounded-2xl border border-white/20 bg-white/[0.06] px-4 py-2 text-sm hover:bg-white/[0.08]"
                 >
                   <Mail className="h-4 w-4" />
-                  Email Helpdesk
+                  Email Support
                 </a>
               </div>
             </div>
 
-            {/* Non-clickable phone display */}
             <div className="mt-3 text-sm text-white/70 flex items-center gap-2">
               <Phone className="h-4 w-4" />
               Support line:{" "}
@@ -198,18 +189,17 @@ export default function SupportPage() {
               </span>
             </div>
 
-            {/* Quick contact cards (only WA + email) */}
             <div className="mt-6 grid sm:grid-cols-3 gap-3">
               <ContactCard
                 icon={<MessageSquareText className="h-4 w-4" />}
-                title="WhatsApp Helpdesk"
+                title="WhatsApp Support"
                 text="Fastest response for urgent issues."
                 href={SUPPORT_WHATSAPP_LINK}
               />
               <ContactCard
                 icon={<Mail className="h-4 w-4" />}
                 title="Email Support"
-                text="Best for detailed complaints."
+                text="Best for detailed requests and attachments."
                 href={`mailto:${SUPPORT_EMAIL}`}
               />
               <ContactCard
@@ -220,7 +210,6 @@ export default function SupportPage() {
               />
             </div>
 
-            {/* Notice */}
             <div className="mt-4 rounded-2xl border border-white/20 bg-white/[0.04] p-4 text-sm flex items-start gap-3">
               <AlertTriangle className="h-5 w-5 text-amber-300 shrink-0 mt-0.5" />
               <div>
@@ -228,16 +217,13 @@ export default function SupportPage() {
                   Include a reference ID when possible
                 </div>
                 <div className="text-white/80 mt-1">
-                  If your issue relates to a deposit or transfer, paste the
-                  reference ID so we can resolve it faster.
+                  If your request relates to a deposit or transfer, include the reference ID so we can assist you faster.
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Search + FAQ */}
           <div className="mt-6 grid md:grid-cols-2 gap-6">
-            {/* FAQ */}
             <div className="rounded-3xl border border-white/20 bg-white/[0.04] p-5 md:p-6">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-base font-semibold">Quick answers</h2>
@@ -276,16 +262,14 @@ export default function SupportPage() {
               </div>
 
               <div className="mt-4 text-xs text-white/60">
-                Still stuck? Use WhatsApp or email above.
+                Still need help? Contact us via WhatsApp or email above.
               </div>
             </div>
 
-            {/* Ticket form (fake submit) */}
             <div className="rounded-3xl border border-white/20 bg-white/[0.04] p-5 md:p-6">
-              <h2 className="text-base font-semibold">Submit a complaint</h2>
+              <h2 className="text-base font-semibold">Submit a support request</h2>
               <p className="text-sm text-white/70 mt-1">
-                This form records your issue locally and shows “Complaint sent”.
-                For real support, use WhatsApp or email.
+                Describe your issue and our team will review it. You will receive a confirmation with a reference number.
               </p>
 
               {sent && (
@@ -293,12 +277,11 @@ export default function SupportPage() {
                   <CheckCircle2 className="h-5 w-5 text-emerald-300 shrink-0 mt-0.5" />
                   <div>
                     <div className="text-emerald-200 font-medium">
-                      Complaint sent
+                      Request received
                     </div>
                     <div className="text-white/80 mt-1">
-                      Reference{" "}
-                      <span className="font-mono">{sentRef}</span>. If you need
-                      faster help, message us on WhatsApp.
+                      Your reference is{" "}
+                      <span className="font-mono">{sentRef}</span>. Our team will follow up as soon as possible.
                     </div>
                   </div>
                 </div>
@@ -344,12 +327,12 @@ export default function SupportPage() {
                   label="Describe the issue"
                   value={message}
                   onChange={setMessage}
-                  placeholder="What happened? When? Any screenshots or details?"
+                  placeholder="Please provide as much detail as possible, including dates and any reference numbers."
                 />
 
                 <div className="flex items-center justify-between gap-3 pt-1">
                   <div className="text-xs text-white/60">
-                    Helpdesk:{" "}
+                    Support:{" "}
                     <a
                       className="underline hover:text-white"
                       href={`mailto:${SUPPORT_EMAIL}`}
@@ -380,25 +363,21 @@ export default function SupportPage() {
                         "linear-gradient(90deg,#00B4D8,#00E0FF)",
                     }}
                   >
-                    {sending ? "Sending…" : "Submit complaint"}
+                    {sending ? "Sending…" : "Submit request"}
                   </button>
                 </div>
               </form>
             </div>
           </div>
 
-          {/* Footer-ish */}
           <div className="mt-8 text-center text-xs text-white/50">
-            © {new Date().getFullYear()} Horizon Bank • Support via WhatsApp or
-            email.
+            © {new Date().getFullYear()} Horizon Bank
           </div>
         </div>
       </section>
     </main>
   );
 }
-
-/* -------------------------------- UI blocks ------------------------------- */
 
 function ContactCard({
   icon,

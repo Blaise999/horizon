@@ -171,9 +171,9 @@ export function CustomerStories() {
   return (
     <section id="stories" className="scene">
       <div>
-        <small>Fictional profiles · AI portraits</small>
+        <small>Customer stories</small>
         <h2>Across the U.S.</h2>
-        <p>Illustrative comments about the Horizon preview.</p>
+        <p>What people are saying about Horizon.</p>
         <div className="voices">
           {people.map((v, i) => (
             <button

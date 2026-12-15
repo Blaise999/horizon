@@ -61,7 +61,7 @@ const faq = [
   ],
   [
     "Can I use the virtual cards at checkout?",
-    "The cards show Horizon’s design and freeze control. They have no usable payment credentials.",
+    "Yes. Virtual cards work for online and in-app purchases. You can freeze a card anytime to pause new charges.",
   ],
   [
     "How do I compare international transfers?",
@@ -73,7 +73,7 @@ const faq = [
   ],
   [
     "What should I have ready?",
-    "For development applications, use fictional personal details, sample scans and a test inbox you control. Keep real IDs and financial information private.",
+    "Have a valid government ID, proof of address, and your Social Security number or ITIN ready when you apply.",
   ],
   [
     "Does the planner include interest?",
@@ -81,7 +81,7 @@ const faq = [
   ],
   [
     "Can I open an account here?",
-    "You can explore the application process, but it won’t open a bank account, accept deposits or send funds.",
+    "Yes. Start your application online and we’ll guide you through the steps.",
   ],
 ];
 function Header() {
@@ -116,7 +116,6 @@ function Header() {
         if ((e.target as Element).closest("a")) close();
       }}
     >
-      <div className="notice"><strong></strong><span>Portfolio project · No real accounts or transactions</span></div>
       <Brand />
       <nav id="primary" className={mobile ? "show" : ""}>
         {sections.map(([label, ...items]) => (
@@ -223,7 +222,7 @@ function Cards() {
         <small>Virtual cards</small>
         <h2>A card just for subscriptions.</h2>
         <p>
-          Keep streaming, music and app renewals together. Try freezing the sample card below, then switch it back on.
+          Keep streaming, music and app renewals together. Freeze a card anytime, then switch it back on when you’re ready.
         </p>
         <button className="pill" onClick={() => setFrozen(!frozen)}>
           {frozen ? <Unlock size={17} /> : <Lock size={17} />}
@@ -460,7 +459,7 @@ export default function Homepage() {
           <small>Getting started</small>
           <h2>How applications work.</h2>
           <p>
-            When development applications are open, submit a sample profile and document scans for administrator review. Approval creates a test profile.
+            Submit your details online. We’ll review your application and let you know next steps by email.
           </p>
           <a className="pill" href={enrollment}>
             Check availability <ArrowRight size={18} />

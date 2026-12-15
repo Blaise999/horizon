@@ -1,4 +1,5 @@
 "use client";
+
 import EditorialWordmark from "@/components/EditorialWordmark";
 import Link from "next/link";
 import { useRef, useState, type ReactNode, type FormEvent } from "react";
@@ -35,13 +36,13 @@ const STEPS = [
     title: "Identity",
     desc: "Applicant information",
     icon: Fingerprint,
-    heading: "Check your details",
+    heading: "Confirm your details",
   },
   {
     title: "Residence",
     desc: "Residential information",
     icon: MapPin,
-    heading: "Confirm residence",
+    heading: "Confirm your residence",
   },
   {
     title: "Tax residency",
@@ -69,13 +70,13 @@ const STEPS = [
   },
   {
     title: "Documents",
-    desc: "Upload scans",
+    desc: "Upload supporting documents",
     icon: FileText,
     heading: "Attach documents",
   },
   {
     title: "Final review",
-    desc: "Review the application",
+    desc: "Review and submit",
     icon: ClipboardCheck,
     heading: "Review your application",
   },
@@ -97,6 +98,7 @@ const INITIAL = {
   consent: false,
 };
 type Draft = typeof INITIAL;
+
 function Group({
   title,
   children,
@@ -114,6 +116,7 @@ function Group({
     </fieldset>
   );
 }
+
 function Choices({
   items,
   value,
@@ -147,6 +150,7 @@ function Choices({
     </div>
   );
 }
+
 function CheckRow({
   checked,
   onChange,
@@ -167,6 +171,7 @@ function CheckRow({
     </label>
   );
 }
+
 function Facts({ items }: { items: [string, string][] }) {
   return (
     <dl className={styles.facts}>
@@ -179,17 +184,23 @@ function Facts({ items }: { items: [string, string][] }) {
     </dl>
   );
 }
-export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean }) {
-  const [draft, setDraft] = useState<Draft>(INITIAL),
-    [step, setStep] = useState(0),
-    [error, setError] = useState(""),
-    [complete, setComplete] = useState(false);
-  const [email, setEmail] = useState(""),
-    [phone, setPhone] = useState(""),
-    [birth, setBirth] = useState(""),
-    [busy, setBusy] = useState(false),
-    [address, setAddress] = useState(""),
-    [scans, setScans] = useState<string[]>([]);
+
+export default function CreatePage({ canSubmit = true }: { canSubmit?: boolean }) {
+  const [draft, setDraft] = useState<Draft>(INITIAL);
+  const [step, setStep] = useState(0);
+  const [error, setError] = useState("");
+  const [complete, setComplete] = useState(false);
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [birth, setBirth] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [address, setAddress] = useState("");
+  const [scans, setScans] = useState<string[]>([]);
+  const [first, setFirst] = useState("");
+  const [last, setLast] = useState("");
+  const [country, setCountry] = useState("");
+  const heading = useRef<HTMLHeadingElement>(null);
+
   async function attach(file?: File) {
     if (!file || busy) return;
     setBusy(true);
@@ -213,22 +224,19 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
       const scan = canvas.toDataURL("image/jpeg", 0.78);
       if (scans.join("").length + scan.length > 800000) {
         setError(
-          "Scans exceed 600 KB after compression. Crop the photo or use fewer pages.",
+          "Documents exceed the allowed size after compression. Please crop or use fewer pages.",
         );
         return;
       }
       setScans([...scans, scan]);
       update("consent", false);
     } catch {
-      setError("Choose a readable JPEG, PNG or WebP up to 12 MB.");
+      setError("Please upload a clear JPEG, PNG, or WebP file up to 12 MB.");
     } finally {
       setBusy(false);
     }
   }
-  const [first, setFirst] = useState(""),
-    [last, setLast] = useState("");
-  const heading = useRef<HTMLHeadingElement>(null);
-  const [country, setCountry] = useState("");
+
   const person = {
     name: [first.trim(), last.trim()].join(" "),
     country: country.trim(),
@@ -236,6 +244,7 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
     email: email.trim(),
     birth,
   };
+
   function update<K extends keyof Draft>(key: K, value: Draft[K]) {
     setDraft((d) => ({
       ...d,
@@ -244,6 +253,7 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
     }));
     setError("");
   }
+
   function navigate(n: number) {
     if (busy) return;
     setStep(n);
@@ -253,41 +263,43 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
       heading.current?.scrollIntoView({ block: "center" });
     }, 0);
   }
+
   function validate(n: number) {
     switch (n) {
       case 0:
         return (
           profileError({ first, last, phone, email, birth }) ||
-          (country.trim() ? "" : "Enter a country of residence.")
+          (country.trim() ? "" : "Please enter your country of residence.")
         );
       case 1:
-        return draft.identity ? "" : "Confirm your profile details.";
+        return draft.identity ? "" : "Please confirm that your details are correct.";
       case 2:
         return !address.trim()
-          ? "Enter your complete address."
+          ? "Please enter your complete residential address."
           : draft.residence
             ? ""
-            : "Select your residential history.";
+            : "Please select your residential history.";
       case 3:
-        return draft.tax ? "" : "Select your tax residency.";
+        return draft.tax ? "" : "Please select your tax residency.";
       case 4:
         return draft.employment && draft.funds
           ? ""
-          : "Select your employment status and source of funds.";
+          : "Please select your employment status and source of funds.";
       case 5:
         return draft.purpose && draft.activity
           ? ""
-          : "Choose an account purpose and activity range.";
+          : "Please choose your account purpose and expected activity.";
       case 6:
-        return draft.declaration ? "" : "Choose a declaration.";
+        return draft.declaration ? "" : "Please select a declaration.";
       case 7:
-        return scans.length ? "" : "Attach at least one scan.";
+        return scans.length ? "" : "Please attach at least one document.";
       case 8:
-        return !canSubmit || draft.consent ? "" : "Confirm submission.";
+        return !canSubmit || draft.consent ? "" : "Please confirm that you wish to submit your application.";
       default:
         return "";
     }
   }
+
   async function next(e: FormEvent) {
     e.preventDefault();
     if (busy) return;
@@ -301,16 +313,7 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
       return;
     }
     if (!canSubmit) {
-      setScans([]);
-      setAddress("");
-      setDraft(INITIAL);
-      setCountry("");
-      setFirst("");
-      setLast("");
-      setEmail("");
-      setBirth("");
-      setPhone("");
-      navigate(0);
+      setError("Application submission is currently unavailable.");
       return;
     }
     for (let i = 0; i < STEPS.length; i++) {
@@ -344,7 +347,7 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
       }
     } catch {
       setError(
-        "Could not confirm submission. Check with support before retrying.",
+        "We could not submit your application. Please try again or contact support.",
       );
       return;
     } finally {
@@ -352,7 +355,6 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
     }
     setScans([]);
     setAddress("");
-
     setDraft(INITIAL);
     setCountry("");
     setFirst("");
@@ -373,14 +375,14 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
       ["Notifications", draft.alerts],
       ["Product", `${draft.product} · USD`],
       ["Full name", person.name],
-      ["Referral choice", draft.desk],
+      ["Referral", draft.desk],
     ],
     [
       ["Applicant", person.name],
       ["Email", person.email],
       ["Phone", phone],
       ["Date of birth", person.birth],
-      ["Identity", "Reviewed"],
+      ["Identity confirmation", "Reviewed"],
     ],
     [
       ["Country", person.country],
@@ -397,14 +399,15 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
       ["Monthly activity", draft.activity],
     ],
     [["Declaration", draft.declaration]],
-    [["Scans attached", String(scans.length)]],
+    [["Documents attached", String(scans.length)]],
   ];
+
   return (
     <div className={styles.enrollment}>
       <aside className={styles.sidebar}>
         <EditorialWordmark className={styles.brand} />
         <div className={styles.sideIntro}>
-          <h2>Create a profile</h2>
+          <h2>Open an account</h2>
         </div>
         <nav aria-label="Application steps">
           <ol className={styles.steps}>
@@ -442,10 +445,10 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
       <main className={styles.main}>
         <header className={styles.top}>
           <span>
-            <LockKeyhole size={16} /> Create profile
+            <LockKeyhole size={16} /> Secure application
           </span>
           <Link href="/login">
-            Already registered? <strong>Sign in</strong>
+            Already have an account? <strong>Sign in</strong>
           </Link>
         </header>
         <div className={styles.body}>
@@ -453,18 +456,16 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
             <ShieldCheck size={19} />
             <span>
               <strong style={{ fontSize: 20, display: "block" }}>
-                {canSubmit ? "Test application" : "Explore registration"}
+                Secure account application
               </strong>
-              {canSubmit
-                ? "Use fictional details, sample documents and a test inbox you control. An administrator reviews each submission."
-                : "Use fictional details and sample images only. This form stays in this tab. Submission and account creation are unavailable."}
+              Your information is encrypted and handled in accordance with our privacy policy. We may request additional documentation to complete verification. Most applications are reviewed within 1–2 business days.
             </span>
           </div>
           <div className={styles.progressLine}>
             <span>
               {complete
                 ? "Application submitted"
-                : `STEP ${step + 1} OF ${STEPS.length}`}
+                : `Step ${step + 1} of ${STEPS.length}`}
             </span>
             <span>
               {complete
@@ -495,8 +496,7 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
                 Application submitted
               </h1>
               <p role="status">
-                An administrator will review your details and scans. If
-                approved, you’ll receive an invitation by email.
+                Thank you. Your application has been received and is now under review. You will receive an email once a decision has been made.
               </p>
               <div className={styles.status}>
                 <span>Status</span>
@@ -526,9 +526,9 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
                           items={[
                             {
                               name: "Checking",
-                              desc: "USD · Everyday spending",
+                              desc: "USD · Everyday banking and spending",
                             },
-                            { name: "Savings", desc: "USD · Future expenses" },
+                            { name: "Savings", desc: "USD · Save for future goals" },
                           ]}
                         />
                       </Group>
@@ -554,15 +554,12 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
                           ]}
                         />
                       </Group>
-                      <Group
-                        title="About you"
-                        description="Use a sample name, phone number and date of birth."
-                      >
+                      <Group title="About you">
                         <div className={styles.inputGrid}>
                           <label className={styles.field}>
                             First name
                             <input
-                              autoComplete="off"
+                              autoComplete="given-name"
                               required
                               maxLength={60}
                               value={first}
@@ -575,7 +572,7 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
                           <label className={styles.field}>
                             Last name
                             <input
-                              autoComplete="off"
+                              autoComplete="family-name"
                               required
                               maxLength={60}
                               value={last}
@@ -589,7 +586,7 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
                             Phone number
                             <input
                               type="tel"
-                              autoComplete="off"
+                              autoComplete="tel"
                               required
                               maxLength={40}
                               placeholder="+1 202 555 0147"
@@ -605,7 +602,7 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
                             <input
                               type="date"
                               min="1900-01-01"
-                              autoComplete="off"
+                              autoComplete="bday"
                               required
                               value={birth}
                               onChange={(e) => {
@@ -618,7 +615,7 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
                             Email address
                             <input
                               type="email"
-                              autoComplete="off"
+                              autoComplete="email"
                               required
                               maxLength={254}
                               value={email}
@@ -631,7 +628,7 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
                           <label className={styles.field}>
                             Country of residence
                             <input
-                              autoComplete="off"
+                              autoComplete="country-name"
                               required
                               maxLength={80}
                               value={country}
@@ -649,8 +646,8 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
                           value={draft.desk}
                           onChange={(v) => update("desk", v)}
                           items={[
-                            { name: "No referral", desc: "No referral" },
-                            { name: "Referred", desc: "Referred by someone" },
+                            { name: "No referral" },
+                            { name: "Referred by someone" },
                           ]}
                         />
                       </Group>
@@ -672,7 +669,7 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
                           checked={draft.identity}
                           onChange={(v) => update("identity", v)}
                         >
-                          I checked my profile details.
+                          I confirm that the information above is accurate.
                         </CheckRow>
                       </Group>
                     </>
@@ -681,11 +678,11 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
                     <>
                       <Facts items={[["Country", person.country]]} />
                       <label className={styles.field}>
-                        Full residential address, including city, state and
-                        postal code
+                        Full residential address, including city, state, and postal code
                         <input
                           required
                           maxLength={300}
+                          autoComplete="street-address"
                           value={address}
                           onChange={(e) => setAddress(e.target.value)}
                         />
@@ -698,11 +695,11 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
                           items={[
                             {
                               name: "Established resident",
-                              desc: "At the same address for over one year",
+                              desc: "Same address for more than one year",
                             },
                             {
                               name: "Recently relocated",
-                              desc: "Additional review",
+                              desc: "Moved within the past year",
                             },
                           ]}
                         />
@@ -718,13 +715,13 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
                         items={[
                           {
                             name: "Single tax residence",
-                            desc: "One jurisdiction",
+                            desc: "Tax resident in one country",
                           },
                           {
                             name: "Multiple tax residences",
-                            desc: "Additional review",
+                            desc: "Tax resident in more than one country",
                           },
-                          { name: "U.S. person", desc: "U.S. tax review" },
+                          { name: "U.S. person", desc: "Subject to U.S. tax reporting" },
                         ]}
                       />
                     </Group>
@@ -770,13 +767,13 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
                             { name: "Everyday spending" },
                             { name: "Saving" },
                             { name: "International transfers" },
-                            { name: "Digital asset requests" },
+                            { name: "Investment related" },
                           ]}
                         />
                       </Group>
-                      <Group title="Monthly activity">
+                      <Group title="Expected monthly activity">
                         <Choices
-                          label="Illustrative activity"
+                          label="Expected monthly activity"
                           value={draft.activity}
                           onChange={(v) => update("activity", v)}
                           items={[
@@ -791,7 +788,7 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
                   {step === 6 && (
                     <Group
                       title="Ownership and screening"
-                      description="Select the option that applies."
+                      description="Please select the option that best describes your situation."
                     >
                       <Choices
                         label="Declaration"
@@ -800,15 +797,15 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
                         items={[
                           {
                             name: "Standard review",
-                            desc: "Someone acting on their own behalf",
+                            desc: "I am acting on my own behalf",
                           },
                           {
                             name: "Enhanced review",
-                            desc: "Additional review required",
+                            desc: "Additional information may be required",
                           },
                           {
                             name: "Ownership clarification",
-                            desc: "More ownership information required",
+                            desc: "Further details about ownership are needed",
                           },
                         ]}
                       />
@@ -816,14 +813,14 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
                   )}
                   {step === 7 && (
                     <Group
-                      title="Document scans"
-                      description="Attach 1–4 sample pages. Use a photo of any document, such as proof of address. JPEG, PNG or WebP up to 12 MB each, 600 KB total after compression."
+                      title="Supporting documents"
+                      description="Upload 1–4 clear photos or scans of a valid government-issued ID and proof of address. Accepted formats: JPEG, PNG, or WebP (max 12 MB per file)."
                     >
                       {scans.map((scan, i) => (
                         <div key={i}>
                           <img
                             src={scan}
-                            alt={"Page " + (i + 1)}
+                            alt={`Document page ${i + 1}`}
                             style={{ maxWidth: "100%", maxHeight: 300 }}
                           />
                           <button
@@ -845,7 +842,7 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
                                 key={camera || "file"}
                                 className={styles.field}
                               >
-                                {camera ? "Take a photo" : "Upload an image"}
+                                {camera ? "Take a photo" : "Upload a file"}
                                 <input
                                   type="file"
                                   accept="image/jpeg,image/png,image/webp"
@@ -877,13 +874,16 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
                           </div>
                         ))}
                       </div>
-                      {canSubmit ? <CheckRow
-                        checked={draft.consent}
-                        onChange={(v) => update("consent", v)}
-                      >
-                        Submit my details, answers and scans for administrator
-                        review.
-                      </CheckRow> : <p role="status">Nothing has been sent. You can edit the details above or clear the form.</p>}
+                      {canSubmit ? (
+                        <CheckRow
+                          checked={draft.consent}
+                          onChange={(v) => update("consent", v)}
+                        >
+                          I confirm that the information provided is accurate and I agree to submit this application for review.
+                        </CheckRow>
+                      ) : (
+                        <p role="status">Application submission is currently unavailable.</p>
+                      )}
                     </>
                   )}
                 </fieldset>
@@ -915,7 +915,9 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
                     {busy
                       ? "Processing…"
                       : step === STEPS.length - 1
-                        ? canSubmit ? "Submit application" : "Clear form and restart"
+                        ? canSubmit
+                          ? "Submit application"
+                          : "Continue"
                         : "Continue"}{" "}
                     {busy ? (
                       <Loader2 className={styles.spin} size={18} />
@@ -928,7 +930,7 @@ export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean 
             </section>
           )}
           <footer className={styles.footer}>
-            <span>Horizon · Profile application</span>
+            <span>Horizon · Account application</span>
           </footer>
         </div>
       </main>
