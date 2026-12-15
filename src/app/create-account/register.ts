@@ -1,4 +1,5 @@
 "use server";
+import { reviewEnabled } from "./availability";
 import { authClient } from "@/libs/auth-server";
 import { profileError, type PreviewProfile } from "@/libs/preview-profile";
 
@@ -11,11 +12,7 @@ export async function submitApplication(
     consent: boolean;
   },
 ) {
-  if (
-    process.env.NODE_ENV !== "development" ||
-    process.env.HORIZON_REVIEW !== "true"
-  )
-    return "Applications are closed.";
+  if (!reviewEnabled()) return "Submission is unavailable. No application was saved.";
   const error = profileError(form);
   if (error) return error;
   if (

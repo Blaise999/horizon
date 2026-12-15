@@ -179,7 +179,7 @@ function Facts({ items }: { items: [string, string][] }) {
     </dl>
   );
 }
-export default function CreatePage() {
+export default function CreatePage({ canSubmit = false }: { canSubmit?: boolean }) {
   const [draft, setDraft] = useState<Draft>(INITIAL),
     [step, setStep] = useState(0),
     [error, setError] = useState(""),
@@ -283,7 +283,7 @@ export default function CreatePage() {
       case 7:
         return scans.length ? "" : "Attach at least one scan.";
       case 8:
-        return draft.consent ? "" : "Confirm submission.";
+        return !canSubmit || draft.consent ? "" : "Confirm submission.";
       default:
         return "";
     }
@@ -298,6 +298,19 @@ export default function CreatePage() {
     }
     if (step !== STEPS.length - 1) {
       navigate(step + 1);
+      return;
+    }
+    if (!canSubmit) {
+      setScans([]);
+      setAddress("");
+      setDraft(INITIAL);
+      setCountry("");
+      setFirst("");
+      setLast("");
+      setEmail("");
+      setBirth("");
+      setPhone("");
+      navigate(0);
       return;
     }
     for (let i = 0; i < STEPS.length; i++) {
@@ -440,10 +453,11 @@ export default function CreatePage() {
             <ShieldCheck size={19} />
             <span>
               <strong style={{ fontSize: 20, display: "block" }}>
-                Development application
+                {canSubmit ? "Test application" : "Explore registration"}
               </strong>
-              Use fictional details, sample documents and a test inbox you
-              control. An administrator reviews each submission.
+              {canSubmit
+                ? "Use fictional details, sample documents and a test inbox you control. An administrator reviews each submission."
+                : "Use fictional details and sample images only. This form stays in this tab. Submission and account creation are unavailable."}
             </span>
           </div>
           <div className={styles.progressLine}>
@@ -863,13 +877,13 @@ export default function CreatePage() {
                           </div>
                         ))}
                       </div>
-                      <CheckRow
+                      {canSubmit ? <CheckRow
                         checked={draft.consent}
                         onChange={(v) => update("consent", v)}
                       >
                         Submit my details, answers and scans for administrator
                         review.
-                      </CheckRow>
+                      </CheckRow> : <p role="status">Nothing has been sent. You can edit the details above or clear the form.</p>}
                     </>
                   )}
                 </fieldset>
@@ -901,7 +915,7 @@ export default function CreatePage() {
                     {busy
                       ? "Processing…"
                       : step === STEPS.length - 1
-                        ? "Submit application"
+                        ? canSubmit ? "Submit application" : "Clear form and restart"
                         : "Continue"}{" "}
                     {busy ? (
                       <Loader2 className={styles.spin} size={18} />
