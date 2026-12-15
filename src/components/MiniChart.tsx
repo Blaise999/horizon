@@ -10,7 +10,7 @@ export default function MiniChart() {
   const [focus, setFocus] = useState<number | null>(null);
 
   useEffect(() => {
-    // generate demo data
+    // generate data
     const arr: Pt[] = Array.from({ length: 24 }).map((_, i) => ({ x:i, y: 0, v: 900 + Math.sin(i/2)*120 + i*12 }));
     setPts(arr);
   }, []);

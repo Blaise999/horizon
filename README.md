@@ -24,7 +24,7 @@ This archive merges the original Horizon project with the latest 20-section corp
 
 The former `horizon-main` and `horizon-backend-main` projects have been consolidated into **one Next.js project**. No Express server, MongoDB service, Redis server, or backend hosting is required. Database reads, authentication, secure ledger operations, approvals, and notifications use **Supabase Auth + Postgres with Row Level Security (RLS)**.
 
-The public marketing landing page has been completely redesigned with a custom interactive product preview, modern responsive navigation, premium visual design, clear product messaging, and direct calls to action. The customer dashboard, login/signup/onboarding, transfers, activity, settings, notifications and admin console have been rebuilt with a consistent responsive interface.
+The public marketing landing page has been completely redesigned with a custom interactive , modern responsive navigation, premium visual design, clear product messaging, and direct calls to action. The customer dashboard, login/signup/onboarding, transfers, activity, settings, notifications and admin console have been rebuilt with a consistent responsive interface.
 
 > **Important:** This is **not** a live banking/payments integration. It manages accounts as internal ledger records, with transfer requests and administrative review. ACH, wire, crypto, PayPal and other destinations are request labels only. Admin approval debits the internal ledger; it **does not transmit funds** or issue an actual bank account/card. Do not market this application as a functioning bank or take real deposits without appropriate regulated provider integrations and compliance review.
 

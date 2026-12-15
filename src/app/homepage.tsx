@@ -116,7 +116,7 @@ function Header() {
         if ((e.target as Element).closest("a")) close();
       }}
     >
-      <div className="notice"><strong>Product preview</strong><span>Portfolio project · No real accounts or transactions</span></div>
+      <div className="notice"><strong></strong><span>Portfolio project · No real accounts or transactions</span></div>
       <Brand />
       <nav id="primary" className={mobile ? "show" : ""}>
         {sections.map(([label, ...items]) => (

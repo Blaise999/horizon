@@ -443,7 +443,7 @@ export default function ParallaxHero({
 }
 
 /* ======================================================
-   DEMO USAGE WITH STRONGER, MORE PERSUASIVE COPY
+   USAGE WITH STRONGER, MORE PERSUASIVE COPY
    Drop this into a page and swap your assets.
    ====================================================== */
 export function HeroDemo() {
