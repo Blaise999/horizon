@@ -1,22 +1,31 @@
 "use client";
 import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { supabase } from "@/libs/supabase";
 
 export default function AdminLoginPage(){
+ const router=useRouter();
  const [username,setUsername]=useState("");
  const [password,setPassword]=useState("");
  const [error,setError]=useState("");
  const [busy,setBusy]=useState(false);
  async function submit(e:FormEvent<HTMLFormElement>){
   e.preventDefault(); if(busy)return; setBusy(true);setError("");
+  let stage="ADMIN_REQUEST_FAILED";
   try{
    const response=await fetch("/api/auth/admin-login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username,password})});
    const data=await response.json();
    if(!response.ok)throw new Error(data.error||"Sign-in failed.");
-   const result=await supabase().auth.setSession({access_token:data.access_token,refresh_token:data.refresh_token});
-   if(result.error)throw result.error;
-   window.location.assign("/Admin");
-  }catch{setError("Admin sign-in failed. Check your credentials or try again later.");}
+   stage="ADMIN_BROWSER_CONFIG_FAILED";
+   const client=supabase();
+   stage="ADMIN_BROWSER_SESSION_FAILED";
+   const result=await client.auth.setSession({access_token:data.access_token,refresh_token:data.refresh_token});
+   if(result.error||!result.data.session)throw new Error("Session could not be saved.");
+   stage="ADMIN_BROWSER_STORAGE_FAILED";
+   const saved=await client.auth.getSession();
+   if(saved.error||!saved.data.session)throw new Error("Session could not be restored.");
+   router.replace("/Admin");
+  }catch{setError(stage==="ADMIN_BROWSER_CONFIG_FAILED"?"Browser configuration missing. Contact the site administrator. ("+stage+")":"Admin sign-in could not complete. ("+stage+")");}
   finally{setBusy(false);}
  }
  return <main style={{maxWidth:420,margin:"80px auto",padding:24}}>
