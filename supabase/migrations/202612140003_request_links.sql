@@ -75,7 +75,7 @@ revoke all on function public.horizon_review_transfer(uuid,text) from public,ano
 grant execute on function public.horizon_review_transfer(uuid,text) to authenticated;
 -- Approval creates one ledger. The assigned reviewer can explicitly add the second.
 create function public.horizon_enable_second_ledger(p_user uuid)
-returns text language plpgsql security definer set search_path='' as $
+returns text language plpgsql security definer set search_path='' as $$
 declare existing text; added text;
 begin
  if public.horizon_can_review(p_user) is not true then raise exception 'Assigned administrator required'; end if;
@@ -90,7 +90,7 @@ begin
  insert into public.notifications(user_id,title,message)
   values(p_user,'Internal transfers enabled','Your simulated '||added||' ledger is ready with a zero starting balance.');
  return added;
-end $;
+end $$;
 revoke all on function public.horizon_enable_second_ledger(uuid) from public,anon;
 grant execute on function public.horizon_enable_second_ledger(uuid) to authenticated;
 commit;
