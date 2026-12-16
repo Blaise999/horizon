@@ -669,3 +669,34 @@ html:has(.hz),html:has(.hz) body {
 .hzConceptCard.design2 .hzCardLines {background:repeating-radial-gradient(circle at 80% 25%,transparent 0 16px,#53677b 17px,transparent 18px 30px)}
 @media(max-width:900px){.hz #news .headlines {grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.hz #news .headlines {grid-template-columns:1fr}.hz #news .headlines a:is(:first-child,:nth-child(4)){grid-column:auto;grid-row:auto}}
+
+/* Horizon editorial edition */
+.hz {--editorial-accent:#d6c197;--editorial-line:#a9b9cd38}
+.hz .hzAtlas {display:grid;grid-template-columns:minmax(0, .85fr) minmax(0,1.15fr);gap:clamp(24px,5vw,80px);padding:clamp(60px,9vw,130px) var(--edge);border-block:1px solid var(--editorial-line);align-items:center}
+.hz .hzAtlas h2 em,.hz .hzManifesto em,.hz .hzClosing em {font-family:Georgia,serif;font-weight:400;color:var(--editorial-accent)}
+.hzAtlasBoard {min-width:0;padding:clamp(18px,3vw,42px);border:1px solid var(--editorial-line);background:radial-gradient(ellipse at center,#20384c,#091421 75%);color:#a9c8e1}
+.hzAtlasBoard svg {width:100%;margin:22px 0;overflow:visible}
+.hzAtlasBoard svg circle {transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:no-preference){.hzAtlasBoard svg g:nth-child(3n) circle:first-child {animation:hzNode 3s ease-in-out infinite}}
+@keyframes hzNode {50%{transform:scale(1.7);opacity:.35}}
+.hzAtlasLegend {display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;font:10px/1.5 ui-monospace,monospace;letter-spacing:.04em;border-top:1px solid var(--editorial-line);padding-top:16px}
+.hz .hzManifesto {min-height:60svh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(60px,10vw,140px) var(--edge);background:linear-gradient(90deg,#091421f2,#09142155),url("/horizon-home/london.jpg") center/cover}
+.hz .hzManifesto h2,.hz .hzClosing h2 {font-size:clamp(48px,8vw,116px);margin:24px 0 36px}
+.hz .hzClosing {padding:clamp(64px,9vw,130px) var(--edge);border-block:1px solid var(--editorial-line);background:radial-gradient(ellipse at 85% 10%,#253a4c,#091421 65%)}
+.hz .hzClosing .heroActions {margin-top:30px}
+.hz .scene.compare {grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)}
+.hz .scene.crypto {padding-top:clamp(60px,8vw,120px);grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+.hz .scene.flow {grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);background:#101e2d}
+.hz .flow ol {border-top:1px solid var(--editorial-line);padding-top:24px}
+.hz .hzGlance {gap:1px;background:#a9b9cd25}
+.hz .hzGlanceHead {background:#091421;padding-bottom:24px}
+.hz .hzGlance article,.hz .hzGlance figure {border-radius:0}
+.hz .hzLead .hzCaption {max-width:850px}
+.hz .hzLead h1 {font-size:clamp(62px,9vw,145px)}
+.hz .hzLead .hzCaption p {max-width:48ch}
+@media(max-width:760px){
+.hz .hzAtlas,.hz .scene.compare,.hz .scene.crypto,.hz .scene.flow {grid-template-columns:minmax(0,1fr)}
+.hz .hzLead h1 {font-size:clamp(44px,12vw,80px)}
+.hz .hzManifesto {min-height:45svh}
+.hz .hzAtlasLegend {font-size:9px}
+}
