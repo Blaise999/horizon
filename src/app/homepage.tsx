@@ -422,6 +422,10 @@ export default function Homepage() {
       <main>
         <LandingMotion />
         <section className="hzBrief"><small>THE HORIZON BRIEF</small><h2>Accounts. Payments. Perspective.</h2><div>{[["01 / Accounts","Explore account records and activity.","#checking"],["02 / Payments","Understand transfer review and payment rails.","#international"],["03 / Insights","Follow financial news and planning tools.","#news"]].map(([label,body,url])=><a key={url} href={url}><b>{label}</b><span>{body}</span><ArrowUpRight size={20}/></a>)}</div></section>
+        <section className="hzAtlas" aria-label="Payment infrastructure">
+          <div className="hzAtlasLead"><small>02 / PAYMENT INFRASTRUCTURE</small><h2>Money has<br/><em>many routes.</em></h2><p>Explore how domestic and international payment instructions move through different networks.</p><a href="#international">Explore payment routes <ArrowUpRight size={20}/></a></div>
+          <div className="hzAtlasBoard"><small>NETWORK OVERVIEW / ILLUSTRATIVE</small><svg viewBox="0 0 600 300" role="img" aria-label="Illustrative payment network connecting domestic and international routes"><g fill="none" stroke="currentColor" strokeWidth="1"><path d="M60 150H540M300 30V270M60 150Q300 -60 540 150M60 150Q300 360 540 150M150 75L450 225M150 225L450 75" strokeDasharray="5 7"/><ellipse cx="300" cy="150" rx="180" ry="110"/><ellipse cx="300" cy="150" rx="90" ry="110"/></g>{[[60,150],[150,75],[150,225],[300,150],[450,75],[450,225],[540,150]].map(([x,y],i)=><g key={i}><circle cx={x} cy={y} r="13" fill="none" stroke="currentColor"/><circle cx={x} cy={y} r="4" fill="currentColor"/></g>)}</svg><div className="hzAtlasLegend"><span>ACH / DOMESTIC</span><span>WIRE / BANK NETWORKS</span><span>FX / CROSS-BORDER</span></div></div>
+        </section>
         <FinanceNews />
         <Cards />
         <section id="checking" className="scene compare">
@@ -457,8 +461,8 @@ export default function Homepage() {
             </a>
           </div>
         </section>
-        <Paycheck />
         <MoneyGlance />
+        <Paycheck />
         <Transfers />
         <section id="transfers" className="scene flow">
           <div>
@@ -486,10 +490,11 @@ export default function Homepage() {
           </ol>
         </section>
         <Crypto />
-        <LandingMotion story />
+        <section className="hzManifesto"><small>THE LONG VIEW / 03</small><h2>Clarity today.<br/><em>Perspective tomorrow.</em></h2><a href="#savings">Explore planning tools <ArrowRight size={20}/></a></section>
         <Planner />
         <Mortgage />
         <CustomerStories />
+        <section className="hzClosing"><small>HORIZON / ACCOUNT ACCESS</small><h2>Your next move<br/><em>starts here.</em></h2><div className="heroActions"><a className="pill" href={enrollment}>Explore account access <ArrowRight size={18}/></a><a className="ghost" href={login}>Log in</a></div></section>
         <section id="guide" className="guide">
           <small>Getting started</small>
           <h2>How applications work.</h2>
