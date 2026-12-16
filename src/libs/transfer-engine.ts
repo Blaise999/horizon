@@ -3,12 +3,12 @@ export const rails = [
  {id:'internal',label:'Between my accounts'}, {id:'ach',label:'ACH / US bank'}, {id:'wire',label:'Bank wire'}, {id:'international',label:'International / SWIFT'},
  {id:'zelle',label:'Zelle'}, {id:'paypal',label:'PayPal'}, {id:'venmo',label:'Venmo'}, {id:'cashapp',label:'Cash App'},
  {id:'revolut',label:'Revolut'}, {id:'wise',label:'Wise'}, {id:'alipay',label:'Alipay'}, {id:'wechat',label:'WeChat Pay'},
- {id:'crypto',label:'Digital assets'}, {id:'billpay',label:'Bill payment'},
+ {id:'billpay',label:'Bill payment'},
 ] as const;
 export const networks = {BTC:'Bitcoin',ETH:'Ethereum',USDC:'Ethereum'} as const;
 export type Asset = keyof typeof networks;
 export type TransferDraft = {rail:string;amount:number;beneficiary:string;account:string;note:string;asset:string};
-export function railLabel(rail:string){return rails.find(r=>r.id===rail)?.label ?? rail;}
+export function railLabel(rail:string){return rail==='crypto'?'Digital assets (legacy)':rails.find(r=>r.id===rail)?.label ?? rail;}
 export function isAsset(value:unknown):value is Asset {return typeof value==='string' && Object.prototype.hasOwnProperty.call(networks,value);}
 export function opposite(kind:string){return kind==="checking"?"savings":"checking";}
 export function validateDraft(value:unknown):string|null {
