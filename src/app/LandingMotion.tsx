@@ -32,9 +32,20 @@ function Intro({ finish }: { finish: () => void }) {
       return () => cancelAnimationFrame(id);
     }
     dialog.showModal();
-    const timer = setTimeout(finish, 2100);
+    // Count the 2.1s from the first video frame, so slow phones still see it.
+    // The fallback keeps a blocked or stalled video from holding the page.
+    const video = dialog.querySelector("video")!;
+    let timer = setTimeout(finish, 3500);
+    const start = () => {
+      clearTimeout(timer);
+      dialog.classList.add("isPlaying");
+      timer = setTimeout(finish, 2100);
+    };
+    video.addEventListener("playing", start, { once: true });
+    if (!video.paused && video.readyState > 2) start();
     return () => {
       clearTimeout(timer);
+      video.removeEventListener("playing", start);
       dialog.close();
     };
   }, [finish]);

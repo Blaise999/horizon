@@ -14,15 +14,19 @@ function shuffle<T>(source: T[]) {
 }
 
 const topics = ["All", ...new Set(news.map((item) => item.topic))];
+
 export function FinanceNews() {
   const [items, setItems] = useState(news);
   const [filter, setFilter] = useState("All");
   const [limit, setLimit] = useState(6);
+
   useEffect(() => {
     const frame = requestAnimationFrame(() => setItems(shuffle(news)));
     return () => cancelAnimationFrame(frame);
   }, []);
+
   const results = items.filter((n) => filter === "All" || n.topic === filter);
+
   return (
     <section id="news" className="scene">
       <small>December 2026 edition</small>
@@ -99,105 +103,48 @@ export function FinanceNews() {
   );
 }
 
-const voices = [
-  [
-    "Casey Reed",
-    "Portland, OR",
-    "Seeing the date change as I moved the savings slider made that summer road trip feel possible.",
-  ],
-  [
-    "Jules Carter",
-    "Atlanta, GA",
-    "I love the idea of one card for subscriptions. I could finally see what all my streaming nights cost.",
-  ],
-  [
-    "Sam Rivera",
-    "San Antonio, TX",
-    "I tried a higher mortgage rate and saw the difference right away. That’s the number I wanted before touring houses.",
-  ],
-  [
-    "Avery Chen",
-    "Chicago, IL",
-    "The transfer timeline is my favorite part. I can see exactly what “in review” means.",
-  ],
-  [
-    "Riley Brooks",
-    "Boston, MA",
-    "That little freeze button is exactly where I’d look for it. One tap and the card goes quiet.",
-  ],
-  [
-    "Alex Bell",
-    "Phoenix, AZ",
-    "I changed my monthly target by $25. Getting to see the weeks it saved was surprisingly motivating.",
-  ],
-  [
-    "Taylor Grant",
-    "Detroit, MI",
-    "The news filters got me straight to the Fed’s announcement before my coffee went cold.",
-  ],
-  [
-    "Drew Park",
-    "Seattle, WA",
-    "I like seeing the currency and the destination together. It makes a second look before sending feel natural.",
-  ],
-  [
-    "Morgan Ellis",
-    "Miami, FL",
-    "I came for the card designs and stayed to plan a down payment. The calculator was easy to follow on my phone.",
-  ],
-  [
-    "Jamie Torres",
-    "Denver, CO",
-    "I could compare checking and savings without losing my place. I wish every money decision started that simply.",
-  ],
-].map(([name, city, quote], i) => ({
-  name,
-  city,
-  quote,
-  face: i,
-}));
+const profiles = [
+  ["walter", "Walter", "Planning for retirement", "Walter still contributes to his 401(k) but now only moves the surplus from checking into savings after covering higher housing and everyday costs. He checks the impact of any early withdrawal before touching long-term money."],
+  ["ramon", "Ramon", "Sending money to family", "Ramon compares the fee and the amount that actually arrives before each international transfer, especially with recent dollar moves. He times larger sends when the exchange looks more favorable."],
+  ["sally", "Sally", "Saving for a first apartment", "Sally set a deposit target and tracks how many months each contribution takes at current rents. She keeps the goal in a separate pot so everyday spending doesn’t quietly erode it."],
+  ["eli", "Eli", "Watching subscriptions", "Eli put streaming, apps, and other recurring charges on one virtual card. Seeing the monthly total in one place has made it easier to pause or cancel a few that had crept up."],
+  ["linda", "Linda", "Planning a road trip", "Linda splits estimated fuel and lodging with the group, then sets aside her share ahead of time so the trip doesn’t create a short-term hole in her main budget."],
+  ["nadia", "Nadia", "Freelance income", "Nadia runs each payment through the paycheck planner and divides it into taxes, operating costs, and personal pay. The three-way split keeps variable income from disappearing into mixed spending."],
+  ["mai", "Mai", "Student budget", "Mai subtracts rent and pending purchases first, then looks at what’s left for the week. With higher prices on basics, the leftover number is smaller, so she adjusts food and transport before the week starts."],
+] as const;
 
 export function CustomerStories() {
-  const [people, setPeople] = useState(voices);
   const [index, setIndex] = useState(0);
-  useEffect(() => {
-    const faces = shuffle(Array.from({ length: 16 }, (_, i) => i));
-    const frame = requestAnimationFrame(() =>
-      setPeople(shuffle(voices).map((v, i) => ({ ...v, face: faces[i] }))),
-    );
-    return () => cancelAnimationFrame(frame);
-  }, []);
-  const active = people[index];
+  const [id, name, goal, story] = profiles[index];
+
   return (
     <section id="stories" className="scene">
       <div>
-        <small>Customer stories</small>
-        <h2>Across the U.S.</h2>
-        <p>What people are saying about Horizon.</p>
+        <h2>Ways to use Horizon</h2>
         <div className="voices">
-          {people.map((v, i) => (
+          {profiles.map(([key, person, aim], i) => (
             <button
-              key={v.name}
-              aria-label={v.name + " from " + v.city}
+              key={key}
+              aria-label={person + ": " + aim}
               aria-pressed={i === index}
               onClick={() => setIndex(i)}
             >
-              <Portrait face={v.face} />
+              <Portrait id={key} />
             </button>
           ))}
         </div>
       </div>
       <div aria-live="polite">
-        <figure key={active.name}>
-          <Portrait face={active.face} />
-          <blockquote className="storyText">“{active.quote}”</blockquote>
+        <figure key={id}>
+          <Portrait id={id} />
+          <div className="storyText">{story}</div>
           <figcaption>
-            {active.name} · {active.city}
+            {name} · {goal}
           </figcaption>
         </figure>
         <button
           className="nextVoice"
-          onClick={() => setIndex((index + 1) % people.length)}
+          onClick={() => setIndex((index + 1) % profiles.length)}
         >
           Next profile <ArrowRight size={18} />
         </button>
@@ -206,18 +153,16 @@ export function CustomerStories() {
   );
 }
 
-function Portrait({ face }: { face: number }) {
+function Portrait({ id }: { id: string }) {
   return (
-    <span
-      aria-hidden="true"
+    <Image
       className="hzPortrait"
-      style={{
-        backgroundPosition:
-          ((face % 4) * 100) / 3 +
-          "% " +
-          (Math.floor(face / 4) * 100) / 3 +
-          "%",
-      }}
+      unoptimized
+      loading="lazy"
+      width={480}
+      height={480}
+      src={`/media/people/${id}.webp`}
+      alt=""
     />
   );
 }

@@ -573,7 +573,7 @@ html:has(.hzOpening[open]) {overflow:hidden}
 .headlines a div {display:flex;justify-content:space-between;align-items:center;font-size:14px}
 .headlines strong {font-size:clamp(22px,1.95vw,32px);line-height:1.09;letter-spacing:-.045em}
 .headlines span {font-size:14px;opacity:.82}
-.hz .voices {display:grid;grid-template-columns:repeat(5,1fr);max-width:360px;gap:8px;margin-top:32px}
+.hz .voices {display:grid;grid-template-columns:repeat(4,1fr);max-width:320px;gap:8px;margin-top:32px}
 .hz .voices button {border-radius:50%;border:2px solid transparent;padding:3px;min-width:0}
 .hz .voices button[aria-pressed=true] {border-color:white}
 .hz .nextVoice {border-color:#ffffff75;margin-top:25px}
@@ -582,7 +582,7 @@ html:has(.hzOpening[open]) {overflow:hidden}
 .hz .hzOpening button:focus-visible {outline:3px solid #a3d9ff}
 
 .hzOpening {background:#08090b url('/horizon-home/campaign/7251243.webp') center/cover}
-.hzOpening[open] {animation:hzExit .36s ease 1.73s forwards}
+.hzOpening.isPlaying[open] {animation:hzExit .36s ease 1.73s forwards}
 .hzOpening video {filter:brightness(.56)}
 .hzOpening .hzMark {display:grid;justify-items:center;gap:24px;position:relative;text-shadow:0 2px 26px #0004}
 .hzOpening .hzMark .hf-wordmark {animation:hzRise .45s ease both}
@@ -595,7 +595,7 @@ html:has(.hzOpening[open]) {overflow:hidden}
 .hz .headlines a {overflow:hidden;justify-content:flex-start;gap:18px}
 .hz .headlines a span {margin-top:auto}
 .hz .hzHeadlinePhoto {margin:-26px -26px 4px;width:calc(100% + 52px);max-width:none;height:auto;aspect-ratio:16/9;object-fit:cover}
-.hzPortrait {display:block;border-radius:50%;background:url('/horizon-home/portraits.webp') no-repeat;background-size:400% 400%;width:100%;aspect-ratio:1}
+.hzPortrait {display:block;border-radius:50%;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
 .hz #stories figure .hzPortrait {width:108px;margin-bottom:24px}
 .hz #stories p {font-size:16px}
 .hz .hzSplit {background:radial-gradient(ellipse at 76% 50%,#102964,#070914 64%);overflow:hidden}
@@ -611,7 +611,7 @@ html:has(.hzOpening[open]) {overflow:hidden}
 .hzBreakdown dl {display:flex;justify-content:space-around;gap:6px;font-size:clamp(13px,1.22vw,20px)}
 .hzBreakdown dd {margin:4px 0;font-size:1.45em;font-weight:bold}
 @media(max-width:760px){
- .hzOpening {background-image:url('/horizon-home/campaign/6327106.webp')}
+ .hzOpening {background-image:url('/media/intro-mobile.webp')}
  .hz .hzSplit {background:linear-gradient(#08090b,#102459)}
 }
 @media(prefers-reduced-motion:no-preference){
@@ -644,3 +644,20 @@ html:has(.hzOpening[open]) {overflow:hidden}
 }
 @keyframes hzCaptionIn {from {transform:translateY(32px);opacity:.2}}
 @keyframes hzOrbitIn {from {transform:scale(.65) translateY(20%);opacity:.15}}
+
+/* Money at a glance */
+.hz .hzGlance {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.hzGlance header {grid-column:1/-1}
+.hzGlance article,.hzGlance figure {margin:0;border-radius:28px;padding:28px;background:#0d1b3d;color:#fff;overflow:hidden}
+.hzGlance h3 {margin:0 0 20px;font-size:20px}
+.hzGlance figure {grid-row:span 2;padding:0;position:relative;min-height:420px}
+.hzGlance video {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hzBars {display:flex;align-items:flex-end;gap:8px;height:130px}
+.hzBars i {flex:1;border-radius:8px;background:linear-gradient(#6fd0ff,#3458ff)}
+.hzGlance dl {margin:0}
+.hzGlance dl div {display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #ffffff1f}
+.hzGlance dd {margin:0;font-weight:700}
+.hzCardArt {aspect-ratio:1.586;border-radius:18px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(135deg,#7b5cff,#1fb6ff 55%,#9ff2d0);transform:rotate(-4deg)}
+.hzTrack {height:12px;border-radius:12px;background:#ffffff24;margin-top:16px}
+.hzTrack i {display:block;width:60%;height:100%;border-radius:12px;background:#8cf0c6}
+@media (max-width:900px) {.hz .hzGlance {grid-template-columns:1fr}.hzGlance figure {grid-row:auto}}

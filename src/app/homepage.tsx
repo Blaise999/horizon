@@ -14,6 +14,7 @@ import Brand from "@/components/EditorialWordmark";
 import { login, enrollment } from "./horizon-content";
 import "./homepage.css";
 import { FinanceNews, CustomerStories } from "./LandingEditorial";
+import { MoneyGlance } from "./MoneyGlance";
 import { AccountClip, Paycheck, LandingMotion } from "./LandingMotion";
 
 const sections = [
@@ -38,7 +39,7 @@ const sections = [
     "Company",
     ["About Horizon", "#company"],
     ["Stamford address", "#address"],
-    ["Across the U.S.", "#stories"],
+    ["Ways to use Horizon", "#stories"],
     ["Finance Q&A", "#questions"],
   ],
 ] as const;
@@ -423,6 +424,7 @@ export default function Homepage() {
           </div>
         </section>
         <Paycheck />
+        <MoneyGlance />
         <Transfers />
         <section id="transfers" className="scene flow">
           <div>
