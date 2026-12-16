@@ -69,7 +69,7 @@ function Intro({ finish }: { finish: () => void }) {
       </video>
       <div className="hzMark" inert>
         <Brand />
-        <strong>Money in motion.</strong>
+        <strong>Financial clarity.</strong>
       </div>
       <button onClick={finish}>
         Skip intro <X size={16} />
@@ -200,7 +200,7 @@ function Scene({
       <div className="hzCaption">
         {story ? (
           <>
-            <h2>What’s next?</h2>
+            <h2>A longer view.</h2>
             <p>Choose a savings goal and see how soon you could get there.</p>
             <a className="pill" href="#savings">
               Plan a goal <ArrowRight size={18} />
@@ -209,13 +209,12 @@ function Scene({
         ) : (
           <>
             <h1>
-              Money in
+              See the bigger
               <br />
-              motion.
+              picture.
             </h1>
             <p>
-              Compare accounts, try a virtual card and plan for your next big
-              purchase.
+              Explore account management, payment workflows and financial insights in a clearly labeled demonstration workspace.
             </p>
             <div className="heroActions">
               <a className="pill" href={enrollment}>
@@ -286,9 +285,9 @@ export function Paycheck() {
       <div>
         <small>Paycheck planner</small>
         <h2>
-          One payday.
+          Capital allocation.
           <br />
-          Three plans.
+          Three priorities.
         </h2>
         <p>
           Set aside half for essentials. Move the savings slider to see how much
