@@ -229,6 +229,8 @@ function Mortgage() {
 
 function Cards() {
   const [frozen, setFrozen] = useState(false);
+  const [design,setDesign] = useState(0);
+  const designs = ["Graphite","Sapphire","Ivory"];
   return (
     <section id="cards" className="scene cards">
       <div className={"orbit"+(frozen?" iced":" running")} aria-hidden="true"
@@ -246,7 +248,7 @@ function Cards() {
           for (const prop of ["--tiltX", "--tiltY", "--shine"]) event.currentTarget.style.removeProperty(prop);
         }}>
         <div className="fan">
-          <div className="hzConceptCard"><div className="hzCardTop"><b>HORIZON</b><span>VIRTUAL / CONCEPT</span></div><div className="hzCardLines"/><div className="hzCardBottom"><span>DEMONSTRATION ONLY</span><strong>•••• 2048</strong></div></div>
+          <div className={"hzConceptCard design"+design}><div className="hzCardTop"><b>HORIZON</b><span>VIRTUAL</span></div><div className="hzCardLines"/><div className="hzCardBottom"><span>HORIZON / 01</span><strong>•••• 2048</strong></div></div>
         </div>
       </div>
       <div>
@@ -259,6 +261,7 @@ function Cards() {
           {frozen ? <Unlock size={17} /> : <Lock size={17} />}
           {frozen ? "Unfreeze card" : "Freeze card"}
         </button>
+        <div className="hzDesignPicker" aria-label="Card artwork">{designs.map((name,i)=><button key={name} aria-pressed={design===i} onClick={()=>setDesign(i)}>{name}</button>)}<button onClick={()=>setDesign((design+1+Math.floor(Math.random()*2))%3)}>Shuffle</button></div>
         <span className="status" aria-live="polite">
           {frozen ? "Demo · Frozen" : "Demo · Active"}
         </span>
@@ -418,7 +421,8 @@ export default function Homepage() {
       <Header />
       <main>
         <LandingMotion />
-        <section className="hzBrief"><small>THE HORIZON BRIEF / DEMONSTRATION</small><h2>Accounts. Payments. Perspective.</h2><div>{[["01 / Accounts","Explore account records and activity.","#checking"],["02 / Payments","Understand transfer review and payment rails.","#international"],["03 / Insights","Follow financial news and planning tools.","#news"]].map(([label,body,url])=><a key={url} href={url}><b>{label}</b><span>{body}</span><ArrowUpRight size={20}/></a>)}</div></section>
+        <section className="hzBrief"><small>THE HORIZON BRIEF</small><h2>Accounts. Payments. Perspective.</h2><div>{[["01 / Accounts","Explore account records and activity.","#checking"],["02 / Payments","Understand transfer review and payment rails.","#international"],["03 / Insights","Follow financial news and planning tools.","#news"]].map(([label,body,url])=><a key={url} href={url}><b>{label}</b><span>{body}</span><ArrowUpRight size={20}/></a>)}</div></section>
+        <FinanceNews />
         <Cards />
         <section id="checking" className="scene compare">
           <AccountClip saving={saving}/>
@@ -485,7 +489,6 @@ export default function Homepage() {
         <LandingMotion story />
         <Planner />
         <Mortgage />
-        <FinanceNews />
         <CustomerStories />
         <section id="guide" className="guide">
           <small>Getting started</small>
