@@ -4,6 +4,7 @@ import { ArrowRight, ArrowLeft, X } from "lucide-react";
 
 import Brand from "@/components/EditorialWordmark";
 import media from "./landing-media.json";
+import { login, enrollment } from "./horizon-content";
 
 function usePreference(query: string) {
   const [value, set] = useState<boolean | null>(null);
@@ -216,9 +217,14 @@ function Scene({
               Compare accounts, try a virtual card and plan for your next big
               purchase.
             </p>
-            <a className="pill" href="#checking">
-              Compare accounts <ArrowRight size={18} />
-            </a>
+            <div className="heroActions">
+              <a className="pill" href={enrollment}>
+                Create account <ArrowRight size={18} />
+              </a>
+              <a className="ghost" href={login}>
+                Log in
+              </a>
+            </div>
           </>
         )}
       </div>

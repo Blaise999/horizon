@@ -14,19 +14,15 @@ function shuffle<T>(source: T[]) {
 }
 
 const topics = ["All", ...new Set(news.map((item) => item.topic))];
-
 export function FinanceNews() {
   const [items, setItems] = useState(news);
   const [filter, setFilter] = useState("All");
   const [limit, setLimit] = useState(6);
-
   useEffect(() => {
     const frame = requestAnimationFrame(() => setItems(shuffle(news)));
     return () => cancelAnimationFrame(frame);
   }, []);
-
   const results = items.filter((n) => filter === "All" || n.topic === filter);
-
   return (
     <section id="news" className="scene">
       <small>December 2026 edition</small>
@@ -103,24 +99,25 @@ export function FinanceNews() {
   );
 }
 
+// Example scenarios, not customer reviews. The photos are Pexels stock images.
 const profiles = [
-  ["walter", "Walter", "Planning for retirement", "Walter still contributes to his 401(k) but now only moves the surplus from checking into savings after covering higher housing and everyday costs. He checks the impact of any early withdrawal before touching long-term money."],
-  ["ramon", "Ramon", "Sending money to family", "Ramon compares the fee and the amount that actually arrives before each international transfer, especially with recent dollar moves. He times larger sends when the exchange looks more favorable."],
-  ["sally", "Sally", "Saving for a first apartment", "Sally set a deposit target and tracks how many months each contribution takes at current rents. She keeps the goal in a separate pot so everyday spending doesn’t quietly erode it."],
-  ["eli", "Eli", "Watching subscriptions", "Eli put streaming, apps, and other recurring charges on one virtual card. Seeing the monthly total in one place has made it easier to pause or cancel a few that had crept up."],
-  ["linda", "Linda", "Planning a road trip", "Linda splits estimated fuel and lodging with the group, then sets aside her share ahead of time so the trip doesn’t create a short-term hole in her main budget."],
-  ["nadia", "Nadia", "Freelance income", "Nadia runs each payment through the paycheck planner and divides it into taxes, operating costs, and personal pay. The three-way split keeps variable income from disappearing into mixed spending."],
-  ["mai", "Mai", "Student budget", "Mai subtracts rent and pending purchases first, then looks at what’s left for the week. With higher prices on basics, the leftover number is smaller, so she adjusts food and transport before the week starts."],
+  ["walter", "Walter", "Planning for retirement", "Walter keeps bills in checking and moves what is left into savings each month."],
+  ["ramon", "Ramon", "Sending money to family", "Ramon compares the fee and the amount received before requesting an international transfer."],
+  ["amara", "Amara", "Saving for a first apartment", "Amara sets a deposit goal and checks how many months each contribution would take."],
+  ["eli", "Eli", "Watching subscriptions", "Eli puts streaming and app charges on one virtual card to see the monthly total."],
+  ["linda", "Linda", "Planning a road trip", "Linda splits the cost of fuel and rooms, then sets aside her share."],
+  ["nadia", "Nadia", "Freelance income", "Nadia uses the paycheck planner to divide each payment into three plans."],
+  ["mai", "Mai", "Student budget", "Mai subtracts rent and pending purchases to see what is left for the week."],
 ] as const;
 
 export function CustomerStories() {
   const [index, setIndex] = useState(0);
   const [id, name, goal, story] = profiles[index];
-
   return (
     <section id="stories" className="scene">
       <div>
         <h2>Ways to use Horizon</h2>
+        <p>Example profiles with stock photos. These people are not customers.</p>
         <div className="voices">
           {profiles.map(([key, person, aim], i) => (
             <button

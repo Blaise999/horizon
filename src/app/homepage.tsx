@@ -9,6 +9,11 @@ import {
   Plus,
   Lock,
   Unlock,
+  Wallet,
+  CreditCard,
+  Send,
+  Target,
+  Newspaper,
 } from "lucide-react";
 import Brand from "@/components/EditorialWordmark";
 import { login, enrollment } from "./horizon-content";
@@ -19,30 +24,35 @@ import { AccountClip, Paycheck, LandingMotion } from "./LandingMotion";
 
 const sections = [
   [
-    "Personal",
-    ["Checking", "#checking"],
-    ["Savings", "#savings"],
-    ["Virtual cards", "#cards"],
-    ["International transfers", "#international"],
-    ["Request tracking", "#transfers"],
-    ["Crypto", "#crypto"],
+    "Accounts",
+    ["Checking", "#checking", "Money for everyday spending"],
+    ["Savings", "#savings", "Set goals and track progress"],
+    ["At a glance", "#glance", "Spending, cards and activity"],
   ],
   [
-    "Tools",
-    ["Mortgage calculator", "#mortgage"],
-    ["US finance news", "#news"],
-    ["Savings planner", "#savings"],
-    ["Account comparison", "#checking"],
-    ["Application guide", "#guide"],
+    "Cards",
+    ["Virtual cards", "#cards", "Explore designs and controls"],
   ],
   [
-    "Company",
-    ["About Horizon", "#company"],
-    ["Stamford address", "#address"],
-    ["Ways to use Horizon", "#stories"],
-    ["Finance Q&A", "#questions"],
+    "Move money",
+    ["Send abroad", "#international", "What to check before you send"],
+    ["Track a request", "#transfers", "Follow each review stage"],
+    ["Crypto", "#crypto", "Guides to digital assets"],
+  ],
+  [
+    "Plan ahead",
+    ["Paycheck planner", "#paycheck", "Split each payday three ways"],
+    ["Mortgage calculator", "#mortgage", "Estimate a monthly payment"],
+    ["Ways to use Horizon", "#stories", "Example money goals"],
+  ],
+  [
+    "Insights",
+    ["Market news", "#news", "U.S. finance headlines"],
+    ["Questions", "#questions", "Straight answers"],
+    ["About Horizon", "#company", "Who and where we are"],
   ],
 ] as const;
+const icons = [Wallet, CreditCard, Send, Target, Newspaper];
 const faq = [
   [
     "Why is my grocery bill up if prices fell?",
@@ -104,6 +114,16 @@ function Header() {
       document.removeEventListener("focusin", outside);
     };
   }, []);
+  useEffect(() => {
+    if (!mobile) return;
+    document.documentElement.style.overflow = "hidden";
+    const wide = matchMedia("(min-width:1181px)");
+    wide.addEventListener("change", close);
+    return () => {
+      document.documentElement.style.overflow = "";
+      wide.removeEventListener("change", close);
+    };
+  }, [mobile]);
   return (
     <header
       ref={bar}
@@ -118,35 +138,47 @@ function Header() {
       }}
     >
       <Brand />
-      <nav id="primary" className={mobile ? "show" : ""}>
-        {sections.map(([label, ...items]) => (
-          <div key={label}>
-            <button
-              id={"menu-" + label}
-              aria-expanded={open === label}
-              onClick={() => setOpen(open === label ? "" : label)}
-            >
-              {label}
-              <ChevronDown size={14} />
-            </button>
-            {open === label && (
-              <div className="drop">
-                {items.map(([title, url]) => (
-                  <a key={url} href={url}>
-                    {title}
-                    <ArrowUpRight size={16} />
-                  </a>
-                ))}
-              </div>
-            )}
-          </div>
-        ))}
+      <nav id="primary" className={mobile ? "show" : ""} aria-label="Main">
+        {sections.map(([label, ...items], n) => {
+          const Icon = icons[n];
+          return (
+            <div key={label} className="group">
+              <button
+                id={"menu-" + label}
+                aria-expanded={open === label}
+                onClick={() => setOpen(open === label ? "" : label)}
+              >
+                <Icon className="groupIcon" size={20} aria-hidden="true" />
+                {label}
+                <ChevronDown className="chev" size={14} />
+              </button>
+              {open === label && (
+                <div className="drop">
+                  {items.map(([title, url, note]) => (
+                    <a key={url} href={url}>
+                      <b>{title}</b>
+                      <span>{note}</span>
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
+        <div className="menuActions">
+          <a className="pill" href={enrollment}>
+            Create account
+          </a>
+          <a className="ghost" href={login}>
+            Log in
+          </a>
+        </div>
       </nav>
-      <a className="login" href={login}>
+      <a className="login ghost" href={login}>
         Log in
       </a>
-      <a className="pill" href={enrollment}>
-        Sign up
+      <a className="pill join" href={enrollment}>
+        Create account
       </a>
       <button
         id="toggle"

@@ -16,10 +16,10 @@ export function MoneyGlance() {
   }, []);
   return (
     <section className="scene hzGlance" id="glance">
-      <header>
+      <div className="hzGlanceHead">
         <h2>Your money at a glance</h2>
         <p>The figures below are examples.</p>
-      </header>
+      </div>
       <article>
         <h3>Spending this week</h3>
         <div className="hzBars" role="img" aria-label="Example daily spending, highest on Friday">
