@@ -402,6 +402,7 @@ function Planner() {
 }
 export default function Homepage() {
   const [saving, setSaving] = useState(false);
+  useEffect(()=>{const root=document.querySelector<HTMLElement>('.hz');if(!root)return;let frame=0;const zones=[['.hzMaster','#07080a','#fafafa','#10b981'],['#cards','#0b1221','#f0f4f8','#38bdf8'],['#news','#f4f3ef','#0d0e11','#e11d48'],['#savings','#faf9f5','#111816','#059669']];const update=()=>{frame=0;let active=zones[0];for(const z of zones){const el=document.querySelector(z[0]);if(el&&el.getBoundingClientRect().top<innerHeight*.35)active=z;}root.style.setProperty('--hz-scroll-bg',active[1]);root.style.setProperty('--hz-scroll-ink',active[2]);root.style.setProperty('--hz-scroll-accent',active[3]);};const scroll=()=>{if(!frame)frame=requestAnimationFrame(update)};update();window.addEventListener('scroll',scroll,{passive:true});return()=>{window.removeEventListener('scroll',scroll);cancelAnimationFrame(frame)}},[]);
   useEffect(() => {
     const observer = new IntersectionObserver(entries => {
       for (const {target, isIntersecting} of entries) {
@@ -426,7 +427,6 @@ export default function Homepage() {
           <div className="hzAtlasLead"><small>02 / PAYMENT INFRASTRUCTURE</small><h2>Money has<br/><em>many routes.</em></h2><p>Explore how domestic and international payment instructions move through different networks.</p><a href="#international">Explore payment routes <ArrowUpRight size={20}/></a></div>
           <div className="hzAtlasBoard"><small>NETWORK OVERVIEW / ILLUSTRATIVE</small><svg viewBox="0 0 600 300" role="img" aria-label="Illustrative payment network connecting domestic and international routes"><g fill="none" stroke="currentColor" strokeWidth="1"><path d="M60 150H540M300 30V270M60 150Q300 -60 540 150M60 150Q300 360 540 150M150 75L450 225M150 225L450 75" strokeDasharray="5 7"/><ellipse cx="300" cy="150" rx="180" ry="110"/><ellipse cx="300" cy="150" rx="90" ry="110"/></g>{[[60,150],[150,75],[150,225],[300,150],[450,75],[450,225],[540,150]].map(([x,y],i)=><g key={i}><circle cx={x} cy={y} r="13" fill="none" stroke="currentColor"/><circle cx={x} cy={y} r="4" fill="currentColor"/></g>)}</svg><div className="hzAtlasLegend"><span>ACH / DOMESTIC</span><span>WIRE / BANK NETWORKS</span><span>FX / CROSS-BORDER</span></div></div>
         </section>
-        <FinanceNews />
         <Cards />
         <section id="checking" className="scene compare">
           <AccountClip saving={saving}/>
@@ -490,6 +490,7 @@ export default function Homepage() {
           </ol>
         </section>
         <Crypto />
+        <FinanceNews />
         <section className="hzManifesto"><small>THE LONG VIEW / 03</small><h2>Clarity today.<br/><em>Perspective tomorrow.</em></h2><a href="#savings">Explore planning tools <ArrowRight size={20}/></a></section>
         <Planner />
         <Mortgage />
