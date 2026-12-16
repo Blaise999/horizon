@@ -1,5 +1,6 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
+import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -174,9 +175,7 @@ function Header() {
           </a>
         </div>
       </nav>
-      <a className="login ghost" href={login}>
-        Log in
-      </a>
+      <Link className="login ghost" href={login} prefetch={true}>Log in</Link>
       <a className="pill join" href={enrollment}>
         Create account
       </a>
@@ -199,9 +198,9 @@ function InstrumentChart({values,label}:{values:number[];label:string}){
  const [point,setPoint]=useState<number|null>(null);
  const max=Math.max(1,...values), coords=values.map((v,i)=>[12+i*296/Math.max(1,values.length-1),110-v/max*94]);
  const line=coords.map(([x,y],i)=>(i?"L":"M")+x+" "+y).join(" ");
- const selected=point===null?null:coords[point];
+ const selected=point===null?null:coords[Math.min(point,coords.length-1)];
  return <figure className="hzInstrument"><svg viewBox="0 0 320 124" role="img" aria-label={label} onPointerMove={e=>{const b=e.currentTarget.getBoundingClientRect();setPoint(Math.max(0,Math.min(values.length-1,Math.round(((e.clientX-b.left)/b.width*320-12)/296*(values.length-1)))));}} onPointerLeave={()=>setPoint(null)}>
- {[16,47,78,110].map(y=><path key={y} d={"M12 "+y+"H308"} stroke="currentColor" opacity=".15"/>)}<path d={line+" L308 110 L12 110 Z"} fill="currentColor" opacity=".12"/><path d={line} fill="none" stroke="currentColor" strokeWidth="2"/>{selected&&<g><path d={"M"+selected[0]+" 10V110"} stroke="currentColor" strokeDasharray="3 3"/><circle cx={selected[0]} cy={selected[1]} r="4" fill="currentColor"/></g>}</svg><figcaption>{point===null?label:"Period "+point+" · "+values[point].toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0})}</figcaption></figure>
+ {[16,47,78,110].map(y=><path key={y} d={"M12 "+y+"H308"} stroke="currentColor" opacity=".15"/>)}<path d={line+" L308 110 L12 110 Z"} fill="currentColor" opacity=".12"/><path d={line} fill="none" stroke="currentColor" strokeWidth="2"/>{selected&&<g><path d={"M"+selected[0]+" 10V110"} stroke="currentColor" strokeDasharray="3 3"/><circle cx={selected[0]} cy={selected[1]} r="4" fill="currentColor"/></g>}</svg><figcaption>{point===null?label:"Period "+point+" · "+values[Math.min(point,values.length-1)].toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0})}</figcaption></figure>
 }
 function Mortgage() {
   const [loan, setLoan] = useState(320000);
@@ -265,7 +264,7 @@ function Cards() {
         <p>
           Explore how virtual card controls can help manage spending permissions. This interactive concept is not an issued payment card.
         </p>
-        <button className="pill" onClick={() => setFrozen(!frozen)}>
+        <button className="pill" onClick={() => {setFrozen(v=>!v);if(matchMedia("(pointer:coarse)").matches&&!matchMedia("(prefers-reduced-motion: reduce)").matches)navigator.vibrate?.(8);}}>
           {frozen ? <Unlock size={17} /> : <Lock size={17} />}
           {frozen ? "Unfreeze card" : "Freeze card"}
         </button>
@@ -414,10 +413,10 @@ export default function Homepage() {
     const root=document.querySelector<HTMLElement>(".hz");if(!root)return;
     const zones=[[".hzMaster","#07080a","#fafafa","#10b981"],["#cards","#0b1221","#f0f4f8","#38bdf8"],["#news","#f4f3ef","#0d0e11","#e11d48"],["#savings","#faf9f5","#111816","#059669"]];
     const mix=(a:string,b:string,t:number)=>"rgb("+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t)).join(",")+")";
-    let frame=0;
+    let frame=0;let lastPalette="";
     const update=()=>{frame=0;const y=innerHeight*.35;let prev=zones[0],next=zones[0],t=0;
       for(const z of zones.slice(1)){const el=document.querySelector(z[0]);if(!el)continue;const top=el.getBoundingClientRect().top;if(top<=y){prev=z;next=z;continue;}next=z;t=Math.max(0,Math.min(1,1-(top-y)/(innerHeight*.65)));break;}
-      ["bg","ink","accent"].forEach((k,i)=>root.style.setProperty("--hz-scroll-"+k,mix(prev[i+1],next[i+1],t)));
+      const palette=[1,2,3].map(i=>mix(prev[i],next[i],t));const key=palette.join("|");if(key!==lastPalette){lastPalette=key;["bg","ink","accent"].forEach((k,i)=>root.style.setProperty("--hz-scroll-"+k,palette[i]));}
     };const scroll=()=>{if(!frame)frame=requestAnimationFrame(update)};update();window.addEventListener("scroll",scroll,{passive:true});window.addEventListener("resize",scroll);return()=>{window.removeEventListener("scroll",scroll);window.removeEventListener("resize",scroll);cancelAnimationFrame(frame)};
   },[]);
   useEffect(() => {
