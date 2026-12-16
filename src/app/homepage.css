@@ -649,3 +649,23 @@ html:has(.hz),html:has(.hz) body {
 .hzCardLines {position:absolute;inset:0;opacity:.25;background:repeating-radial-gradient(ellipse at 100% 100%,transparent 0 12px,#9faec0 13px,transparent 14px 25px);mask-image:linear-gradient(90deg,transparent 20%,black)}
 .hz .scene.cards .orbit {grid-row:auto}
 @media(max-width:760px){.hz .hzBrief>div,.hz .scene.cards {grid-template-columns:1fr}.hz .hzBrief>div {gap:8px}.hz .cards .orbit {padding:4% 0}.hz .hzBrief h2 {margin-bottom:24px}}
+
+/* Editorial rhythm inspired by Invext, using Horizon's existing palette. */
+.hz :is(h1,h2),.hz .hzLead h1 {font-family:Arial,sans-serif;font-weight:750;letter-spacing:-.055em;line-height:.98}
+.hz .hzBrief h2 {font-size:clamp(40px,6vw,86px)}
+.hz small,.hz .hzBrief a b {font-family:ui-monospace,monospace;letter-spacing:.08em}
+.hz .hzBrief>div {gap:1px;background:#ffffff25;border:1px solid #ffffff25}
+.hz .hzBrief a {background:#091421;padding:24px;border:0;min-height:140px}
+.hz #news .headlines {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.hz #news .headlines a:first-child {grid-column:span 2;grid-row:span 2}
+.hz #news .headlines a:first-child strong {font-size:clamp(24px,3vw,42px)}
+.hz #news .headlines a:nth-child(4) {grid-column:span 2}
+.hz .hzDesignPicker {display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.hz .hzDesignPicker button {padding:8px 12px;border:1px solid #ffffff45;border-radius:4px;font-size:13px}
+.hz .hzDesignPicker button[aria-pressed=true] {background:#d6c197;color:#101b29}
+.hzConceptCard.design1 {background:linear-gradient(145deg,#14263d,#285a88 55%,#10243c)}
+.hzConceptCard.design1 .hzCardLines {background:repeating-linear-gradient(125deg,transparent 0 15px,#b5d9f0 16px,transparent 17px 30px);opacity:.25}
+.hzConceptCard.design2 {background:linear-gradient(145deg,#f4f1e9,#c6b99d);color:#18283a}
+.hzConceptCard.design2 .hzCardLines {background:repeating-radial-gradient(circle at 80% 25%,transparent 0 16px,#53677b 17px,transparent 18px 30px)}
+@media(max-width:900px){.hz #news .headlines {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.hz #news .headlines {grid-template-columns:1fr}.hz #news .headlines a:is(:first-child,:nth-child(4)){grid-column:auto;grid-row:auto}}
