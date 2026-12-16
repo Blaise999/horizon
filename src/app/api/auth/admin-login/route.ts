@@ -4,9 +4,10 @@ import { authClient, claims, hashCode, seal, unseal } from '@/libs/auth-server';
 
 export async function POST(req: Request) {
   const reference = randomUUID();
+  const startedAt = Date.now();
   let stage = 'ADMIN_REQUEST_INVALID';
   const fail = (code: string, upstream?: {code?: string; status?: number}) => {
-    console.warn('[horizon.admin.auth]', JSON.stringify({reference, code, upstreamCode: upstream?.code, upstreamStatus: upstream?.status}));
+    console.warn('[horizon.admin.auth]', JSON.stringify({reference, code, elapsedMs: Date.now()-startedAt, upstreamCode: upstream?.code, upstreamStatus: upstream?.status}));
     return NextResponse.json({error:'Invalid admin credentials or sign-in unavailable.',code:'ADMIN_SIGN_IN_FAILED',reference},{status:401,headers:{'Cache-Control':'no-store'}});
   };
   try {
@@ -42,6 +43,7 @@ export async function POST(req: Request) {
     stage='ADMIN_PERMISSION_CHECK_FAILED';
     const check=await client.rpc('horizon_is_admin');
     if(check.error||check.data!==true) return fail(stage,check.error ?? undefined);
-    return NextResponse.json({access_token:session.access_token,refresh_token:session.refresh_token},{headers:{'Cache-Control':'no-store'}});
+    console.info('[horizon.admin.auth]', JSON.stringify({reference,code:'ADMIN_SERVER_SUCCESS',elapsedMs:Date.now()-startedAt}));
+    return NextResponse.json({reference,access_token:session.access_token,refresh_token:session.refresh_token},{headers:{'Cache-Control':'no-store'}});
   } catch { return fail(stage); }
 }
