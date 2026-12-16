@@ -1,0 +1,23 @@
+{
+  "name": "horizon",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-16",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "keep_vars": true,
+  "vars": {
+    "HORIZON_APPLICATION_HOST": "",
+    "HORIZON_APPLICATION_INSTITUTION": "",
+    "HORIZON_AUTH_FROM_EMAIL": "Horizon Security <security@horizonfinanceus.com>",
+    "HORIZON_CHECKING_APPLICATION_URL": "",
+    "HORIZON_SAVINGS_APPLICATION_URL": "",
+    "HORIZON_SITE_URL": "https://horizonfinanceus.com",
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_P74KQt7fsZi4WP9YY-QXMQ_aHXC3ucg",
+    "NEXT_PUBLIC_SUPABASE_URL": "https://dxseefxbivheqkdoxvsc.supabase.co"
+  }
+}
