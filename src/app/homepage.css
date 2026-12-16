@@ -630,3 +630,22 @@ html:has(.hz),html:has(.hz) body {
  .hz h2 {font-size:clamp(36px,9vw,62px)}
  .hz .hzFilm:before {background:linear-gradient(0deg,#091421 0%,#091421a6 48%,transparent 90%)}
 }
+
+.hz .hzBrief {padding:clamp(48px,7vw,100px) var(--edge);border-top:1px solid #ffffff20}
+.hz .hzBrief h2 {max-width:18ch;margin-bottom:40px}
+.hz .hzBrief>div {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.hz .hzBrief a {display:grid;grid-template-columns:1fr auto;align-items:start;border-top:1px solid #ffffff40;padding:20px 0;gap:12px}
+.hz .hzBrief a b {font-size:18px}
+.hz .hzBrief a span {grid-row:2;color:#b9c5d3;font-size:16px}
+.hz .hzBrief a svg {grid-column:2;grid-row:1}
+.hz .scene.cards {grid-template-columns:1.1fr 1fr;gap:clamp(32px,7vw,100px)}
+.hz .cards .orbit {padding:9% 0}
+.hz .cards .fan {width:100%;transform:none;animation:none}
+.hzConceptCard {position:relative;isolation:isolate;overflow:hidden;width:min(100%,490px);aspect-ratio:1.586;border:1px solid #ffffff40;border-radius:14px;background:linear-gradient(125deg,#293645,#111b27 52%,#394654);box-shadow:0 24px 60px #0006;display:flex;flex-direction:column;justify-content:space-between;padding:7%;color:#e9edf2}
+.hzCardTop,.hzCardBottom {display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:1}
+.hzCardTop b {font-size:clamp(16px,2.4vw,30px);letter-spacing:.16em}
+.hzCardTop span,.hzCardBottom span {font-size:clamp(8px,1vw,11px);letter-spacing:.1em}
+.hzCardBottom strong {font:500 clamp(14px,2vw,24px) monospace}
+.hzCardLines {position:absolute;inset:0;opacity:.25;background:repeating-radial-gradient(ellipse at 100% 100%,transparent 0 12px,#9faec0 13px,transparent 14px 25px);mask-image:linear-gradient(90deg,transparent 20%,black)}
+.hz .scene.cards .orbit {grid-row:auto}
+@media(max-width:760px){.hz .hzBrief>div,.hz .scene.cards {grid-template-columns:1fr}.hz .hzBrief>div {gap:8px}.hz .cards .orbit {padding:4% 0}.hz .hzBrief h2 {margin-bottom:24px}}
