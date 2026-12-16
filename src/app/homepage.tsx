@@ -72,7 +72,7 @@ const faq = [
   ],
   [
     "Can I use the virtual cards at checkout?",
-    "Yes. Virtual cards work for online and in-app purchases. You can freeze a card anytime to pause new charges.",
+    "This demonstration illustrates virtual card controls. It does not issue payment cards.",
   ],
   [
     "How do I compare international transfers?",
@@ -92,7 +92,7 @@ const faq = [
   ],
   [
     "Can I open an account here?",
-    "Yes. Start your application online and we’ll guide you through the steps.",
+    "Explore the application workflow. Account opening is available only through an approved enrollment provider.",
   ],
 ];
 function Header() {
@@ -246,23 +246,21 @@ function Cards() {
           for (const prop of ["--tiltX", "--tiltY", "--shine"]) event.currentTarget.style.removeProperty(prop);
         }}>
         <div className="fan">
-          <div className="backCard graphite" />
-          <div className="backCard sapphire" />
-        <div className="metal"><b>Horizon</b><i/><span>••••　2048</span><em>VIRTUAL</em></div>
+          <div className="hzConceptCard"><div className="hzCardTop"><b>HORIZON</b><span>VIRTUAL / CONCEPT</span></div><div className="hzCardLines"/><div className="hzCardBottom"><span>DEMONSTRATION ONLY</span><strong>•••• 2048</strong></div></div>
         </div>
       </div>
       <div>
         <small>Virtual cards</small>
-        <h2>A card just for subscriptions.</h2>
+        <h2>Card controls, at a glance.</h2>
         <p>
-          Keep streaming, music and app renewals together. Freeze a card anytime, then switch it back on when you’re ready.
+          Explore how virtual card controls can help manage spending permissions. This interactive concept is not an issued payment card.
         </p>
         <button className="pill" onClick={() => setFrozen(!frozen)}>
           {frozen ? <Unlock size={17} /> : <Lock size={17} />}
           {frozen ? "Unfreeze card" : "Freeze card"}
         </button>
         <span className="status" aria-live="polite">
-          {frozen ? "Frozen · New purchases paused" : "Active"}
+          {frozen ? "Demo · Frozen" : "Demo · Active"}
         </span>
       </div>
     </section>
@@ -271,7 +269,7 @@ function Cards() {
 const routes = [
   [
     "International",
-    "Across the Atlantic.",
+    "Cross-border payment considerations.",
     "For a payment to London, check the recipient’s name, bank details and currency. Compare the amount they’ll receive after the exchange rate and fees.",
   ],
   [
@@ -281,7 +279,7 @@ const routes = [
   ],
   [
     "ACH",
-    "Closer to home.",
+    "Domestic payment infrastructure.",
     "For a recurring US payment, check the routing number, account type and payment date. Allow for weekends and bank holidays.",
   ],
 ] as const;
@@ -366,10 +364,9 @@ function Planner() {
     <section id="savings" className="scene road">
       <div>
         <small>Savings</small>
-        <h2>Make it a date.</h2>
+        <h2>Plan with a longer horizon.</h2>
         <p>
-          That road trip has a price. Give it a timeline. Try a few monthly
-          amounts and see when you could have enough.
+          Model a savings target against monthly contributions and evaluate the time required to reach it.
         </p>
       </div>
       <div className="calc">
@@ -421,6 +418,7 @@ export default function Homepage() {
       <Header />
       <main>
         <LandingMotion />
+        <section className="hzBrief"><small>THE HORIZON BRIEF / DEMONSTRATION</small><h2>Accounts. Payments. Perspective.</h2><div>{[["01 / Accounts","Explore account records and activity.","#checking"],["02 / Payments","Understand transfer review and payment rails.","#international"],["03 / Insights","Follow financial news and planning tools.","#news"]].map(([label,body,url])=><a key={url} href={url}><b>{label}</b><span>{body}</span><ArrowUpRight size={20}/></a>)}</div></section>
         <Cards />
         <section id="checking" className="scene compare">
           <AccountClip saving={saving}/>
@@ -440,8 +438,8 @@ export default function Homepage() {
             <div aria-live="polite">
               <h2>
                 {saving
-                  ? "Your first month in a new home."
-                  : "What’s left until payday?"}
+                  ? "Build a reserve."
+                  : "Understand available funds."}
               </h2>
               <p>
                 {saving
@@ -461,7 +459,7 @@ export default function Homepage() {
         <section id="transfers" className="scene flow">
           <div>
             <small>Transfers</small>
-            <h2>Did it go through?</h2>
+            <h2>From instruction to decision.</h2>
             <p>
               A request can be under review even after you’ve sent it. Here’s
               what each stage means.
@@ -518,8 +516,7 @@ export default function Homepage() {
         <div>
           <Brand />
           <p>
-            Horizon Finance US explores everyday money decisions, from the next
-            bill to the next big trip.
+            Horizon Finance US is a demonstration workspace for account records, payment requests and financial education. No real deposits, card issuance or payment settlement.
           </p>
           <address id="address">
             300 Atlantic Street, Suite 600
