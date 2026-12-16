@@ -736,3 +736,22 @@ html:has(.hz),html:has(.hz) body {
 .hzHudCurve{width:100%;color:#8be4c5}.hzHudCurve path{stroke-dasharray:1;animation:hzDraw 1.2s ease both}@keyframes hzDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 .hz .hzConceptCard{transform:rotateX(var(--tiltX,0deg)) rotateY(var(--tiltY,0deg));position:relative;overflow:hidden}.hz .hzConceptCard:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#dbeafe20 0 1px,transparent 1px 5px);transform:translateY(-100%);transition:transform .55s cubic-bezier(.16,1,.3,1)}.hz .iced .hzConceptCard:after{transform:translateY(0)}
 @media(prefers-reduced-motion:reduce){.hzRouteMap .hzRouteActive,.hzHudCurve path{animation:none}.hz .hzConceptCard:after{transition:none}}
+
+/* Low-latency interaction and stable media geometry */
+.hz{--hz-snap:cubic-bezier(.16,1,.3,1)}
+.hz :is(button,a.pill,a.ghost){transition:transform 180ms var(--hz-snap),opacity 180ms var(--hz-snap);touch-action:manipulation}
+.hz :is(button,a.pill,a.ghost):active{transform:scale(.98)}
+.hz :is(output,.hzMasterHud,.hzBreakdown,.loanBox,.calc,.hzInstrument){font-variant-numeric:tabular-nums}
+.hz :is(.loanBox,.calc) output{display:block;min-height:1.4em}
+.hz .hzMaster{min-height: min(900px,92svh)}
+.hzMasterMedia{overflow:hidden;contain:layout paint}
+.hzMasterMedia video{position:absolute;inset:0}
+.hz .hzAccountFilm{aspect-ratio:4/3;overflow:hidden}
+.hz .hzAccountFilm video{width:100%;height:100%;object-fit:cover}
+.hz .hzConceptCard{aspect-ratio:1.586;transition:transform 220ms var(--hz-snap)}
+.hz .orbit:hover .hzConceptCard{will-change:transform}
+.hz .hzConceptCard:after{transition:transform 180ms var(--hz-snap)}
+.hz .hzInstrument svg{aspect-ratio:320/124}
+.hz :is(#mortgage,#savings,#questions,#transfers,#crypto,#paycheck){content-visibility:auto;contain-intrinsic-size:auto 650px}
+@media(max-width:760px){.hz .hzMaster{min-height:94svh}.hz :is(#mortgage,#savings,#questions,#transfers,#crypto,#paycheck){contain-intrinsic-size:auto 850px}}
+@media(prefers-reduced-motion:reduce){.hz :is(button,a.pill,a.ghost,.hzConceptCard,.hzConceptCard:after){transition:none!important;transform:none!important}}
