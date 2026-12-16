@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowLeft, X } from "lucide-react";
 
 import Brand from "@/components/EditorialWordmark";
@@ -256,17 +256,35 @@ function Scene({
   );
 }
 
-export function LandingMotion({ story = false }: { story?: boolean }) {
-  const mobile = usePreference("(max-width:760px)");
-  const reduced = usePreference("(prefers-reduced-motion: reduce)");
-  const [done, setDone] = useState(story);
-  const finish = useCallback(() => setDone(true), []);
-  return (
-    <>
-      {!done && <Intro finish={finish} />}
-      <Scene story={story} mobile={!!mobile} reduced={!done || reduced !== false} />
-    </>
-  );
+const acts = [
+ { eyebrow:"01 / LIQUIDITY & EXECUTION", title:"Move with precision.", copy:"Explore account controls, payment workflows and modern cash-flow planning.", metric:"$2,400.00", label:"EXAMPLE CASH FLOW", detail:"•••• 2048 / CARD CONCEPT" },
+ { eyebrow:"02 / WEALTH & PROTECTION", title:"Precision behind every milestone.", copy:"Model paycheck splits, everyday spending and savings priorities.", metric:"$480 / MO", label:"EXAMPLE SAVINGS", detail:"ESSENTIALS 50% / SAVINGS 20%" },
+ { eyebrow:"03 / THE LONG VIEW", title:"Turn cash flow into a plan.", copy:"Model fixed-rate mortgages and long-term savings with greater clarity.", metric:"$1,919 / MO", label:"EXAMPLE PRINCIPAL & INTEREST", detail:"$320,000 / 6% / 30 YEARS" },
+];
+function MasterHero(){
+ const mobile=usePreference("(max-width:760px)");
+ const reduced=usePreference("(prefers-reduced-motion: reduce)");
+ const video=useRef<HTMLVideoElement>(null);
+ const [act,setAct]=useState(0),[paused,setPaused]=useState(false),[failed,setFailed]=useState(false);
+ const {ref,visible}=useVisible();
+ const mode=mobile?"mobile":"desktop";
+ useEffect(()=>{setFailed(false);setAct(0)},[mode]);
+ useEffect(()=>{const v=video.current;if(!v)return;if(visible&&!paused&&reduced===false)v.play().catch(()=>{});else v.pause()},[visible,paused,reduced,mode,failed]);
+ const choose=(i:number)=>{setAct(i);if(video.current&&!failed&&video.current.readyState>0)video.current.currentTime=i*4};
+ const a=acts[act];
+ return <section ref={ref} className="hzMaster" aria-label="Horizon financial planning">
+ <div className="hzMasterMedia">{mobile!==null&&<video key={mode+String(failed)} ref={video} muted playsInline loop preload="auto" poster={failed?poster(mobile?media.mobile.hero:media.desktop.hero):"/horizon-home/hero/"+mode+".webp"} src={failed?(mobile?media.mobile.hero:media.desktop.hero):"/horizon-home/hero/"+mode+".mp4"} onError={()=>setFailed(true)} onTimeUpdate={e=>{if(!failed)setAct(Math.min(2,Math.floor(e.currentTarget.currentTime/4)))}}/>}</div>
+ <div className="hzMasterShade"/>
+ <div className="hzMasterCopy" key={act}><small>{a.eyebrow}</small><h1>{a.title}</h1><p>{a.copy}</p><div className="heroActions"><a className="pill" href={enrollment}>Explore account access <ArrowRight size={18}/></a><a className="ghost" href="#paycheck">Explore interactive tools ↓</a></div></div>
+ <aside className="hzMasterHud"><small>HORIZON / ILLUSTRATIVE</small><strong>{a.metric}</strong><span>{a.label}</span><div className="hzHudBars"><i/><i/><i/></div><small>{a.detail}</small></aside>
+ <div className="hzMasterControls">{acts.map((_,i)=><button key={i} aria-pressed={act===i} onClick={()=>choose(i)}>0{i+1}<span/></button>)}<button onClick={()=>setPaused(v=>!v)}>{paused?"Play":"Pause"}</button></div>
+ <div className="hzMasterDisclosure">Financial planning and account workflow sandbox · No real payment settlement</div>
+ </section>
+}
+export function LandingMotion({story=false}:{story?:boolean}){
+ const mobile=usePreference("(max-width:760px)");
+ const reduced=usePreference("(prefers-reduced-motion: reduce)");
+ return story?<Scene story mobile={!!mobile} reduced={reduced!==false}/>:<MasterHero/>;
 }
 
 export function Paycheck() {
