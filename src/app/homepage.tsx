@@ -195,6 +195,14 @@ function Header() {
     </header>
   );
 }
+function InstrumentChart({values,label}:{values:number[];label:string}){
+ const [point,setPoint]=useState<number|null>(null);
+ const max=Math.max(1,...values), coords=values.map((v,i)=>[12+i*296/Math.max(1,values.length-1),110-v/max*94]);
+ const line=coords.map(([x,y],i)=>(i?"L":"M")+x+" "+y).join(" ");
+ const selected=point===null?null:coords[point];
+ return <figure className="hzInstrument"><svg viewBox="0 0 320 124" role="img" aria-label={label} onPointerMove={e=>{const b=e.currentTarget.getBoundingClientRect();setPoint(Math.max(0,Math.min(values.length-1,Math.round(((e.clientX-b.left)/b.width*320-12)/296*(values.length-1)))));}} onPointerLeave={()=>setPoint(null)}>
+ {[16,47,78,110].map(y=><path key={y} d={"M12 "+y+"H308"} stroke="currentColor" opacity=".15"/>)}<path d={line+" L308 110 L12 110 Z"} fill="currentColor" opacity=".12"/><path d={line} fill="none" stroke="currentColor" strokeWidth="2"/>{selected&&<g><path d={"M"+selected[0]+" 10V110"} stroke="currentColor" strokeDasharray="3 3"/><circle cx={selected[0]} cy={selected[1]} r="4" fill="currentColor"/></g>}</svg><figcaption>{point===null?label:"Period "+point+" · "+values[point].toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0})}</figcaption></figure>
+}
 function Mortgage() {
   const [loan, setLoan] = useState(320000);
   const [rate, setRate] = useState(6);
@@ -220,7 +228,7 @@ function Mortgage() {
         <label>Term · {years} years
           <input type="range" min="10" max="30" step="5" value={years} onChange={e => setYears(+e.target.value)}/>
         </label>
-        <output aria-live="polite">{dollars(monthly)} / mo</output>
+        <InstrumentChart label="Estimated remaining principal by year" values={Array.from({length:years+1},(_,i)=>Math.max(0,r?loan*(1+r)**(12*i)-monthly*((1+r)**(12*i)-1)/r:loan-monthly*12*i))}/><output aria-live="polite">{dollars(monthly)} / mo</output>
         Estimated principal and interest only. Excludes taxes, insurance and fees.
       </div>
     </section>
@@ -307,7 +315,7 @@ function Transfers() {
           <h2>{routes[route][1]}</h2>
           <p>{routes[route][2]}</p>
         </div>
-        <a href="#transfers">
+        <svg className="hzRouteMap" viewBox="0 0 600 200" role="img" aria-label="Illustrative payment routes between New York, London and Frankfurt"><path d="M65 130 Q240 -40 350 60 T535 110" fill="none" stroke="currentColor" strokeDasharray="5 8" className={route===2?"":"hzRouteActive"}/><path d="M65 130 Q170 190 260 130" fill="none" stroke="currentColor" strokeDasharray="5 8" className={route===2?"hzRouteActive":""}/>{[[65,130,"NEW YORK"],[350,60,"LONDON"],[535,110,"FRANKFURT"],[260,130,"US NETWORK"]].map(([x,y,name])=><g key={name}><circle cx={x} cy={y} r="5" fill="currentColor"/><text x={x} y={Number(y)+22} textAnchor="middle" fill="currentColor" fontSize="11">{name}</text></g>)}</svg><a href="#transfers">
           Follow a request <ArrowRight size={19} />
         </a>
       </div>
@@ -395,14 +403,23 @@ function Planner() {
         <output aria-live="polite">
           {Math.ceil(goal / monthly)} {goal <= monthly ? "month" : "months"}
         </output>
-        <span>Assumes no interest or withdrawals.</span>
+        <InstrumentChart label="Projected savings over time" values={Array.from({length:Math.min(60,Math.ceil(goal/monthly))+1},(_,i)=>Math.min(goal,i*monthly))}/><span>Assumes no interest or withdrawals. Chart shows up to 60 months.</span>
       </div>
     </section>
   );
 }
 export default function Homepage() {
   const [saving, setSaving] = useState(false);
-  useEffect(()=>{const root=document.querySelector<HTMLElement>('.hz');if(!root)return;let frame=0;const zones=[['.hzMaster','#07080a','#fafafa','#10b981'],['#cards','#0b1221','#f0f4f8','#38bdf8'],['#news','#f4f3ef','#0d0e11','#e11d48'],['#savings','#faf9f5','#111816','#059669']];const update=()=>{frame=0;let active=zones[0];for(const z of zones){const el=document.querySelector(z[0]);if(el&&el.getBoundingClientRect().top<innerHeight*.35)active=z;}root.style.setProperty('--hz-scroll-bg',active[1]);root.style.setProperty('--hz-scroll-ink',active[2]);root.style.setProperty('--hz-scroll-accent',active[3]);};const scroll=()=>{if(!frame)frame=requestAnimationFrame(update)};update();window.addEventListener('scroll',scroll,{passive:true});return()=>{window.removeEventListener('scroll',scroll);cancelAnimationFrame(frame)}},[]);
+  useEffect(()=>{
+    const root=document.querySelector<HTMLElement>(".hz");if(!root)return;
+    const zones=[[".hzMaster","#07080a","#fafafa","#10b981"],["#cards","#0b1221","#f0f4f8","#38bdf8"],["#news","#f4f3ef","#0d0e11","#e11d48"],["#savings","#faf9f5","#111816","#059669"]];
+    const mix=(a:string,b:string,t:number)=>"rgb("+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t)).join(",")+")";
+    let frame=0;
+    const update=()=>{frame=0;const y=innerHeight*.35;let prev=zones[0],next=zones[0],t=0;
+      for(const z of zones.slice(1)){const el=document.querySelector(z[0]);if(!el)continue;const top=el.getBoundingClientRect().top;if(top<=y){prev=z;next=z;continue;}next=z;t=Math.max(0,Math.min(1,1-(top-y)/(innerHeight*.65)));break;}
+      ["bg","ink","accent"].forEach((k,i)=>root.style.setProperty("--hz-scroll-"+k,mix(prev[i+1],next[i+1],t)));
+    };const scroll=()=>{if(!frame)frame=requestAnimationFrame(update)};update();window.addEventListener("scroll",scroll,{passive:true});window.addEventListener("resize",scroll);return()=>{window.removeEventListener("scroll",scroll);window.removeEventListener("resize",scroll);cancelAnimationFrame(frame)};
+  },[]);
   useEffect(() => {
     const observer = new IntersectionObserver(entries => {
       for (const {target, isIntersecting} of entries) {
