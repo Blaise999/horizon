@@ -19,5 +19,8 @@
     "HORIZON_SITE_URL": "https://horizonfinanceus.com",
     "NEXT_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_P74KQt7fsZi4WP9YY-QXMQ_aHXC3ucg",
     "NEXT_PUBLIC_SUPABASE_URL": "https://dxseefxbivheqkdoxvsc.supabase.co"
+  },
+  "observability": {
+    "enabled": true
   }
 }
