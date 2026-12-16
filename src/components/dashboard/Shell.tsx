@@ -101,11 +101,11 @@ function Greeting({first}:{first:string}) {
 export function Shell({children,active,title,eyebrow,subtitle}:{children:ReactNode;active?:string;title:string;eyebrow?:string;subtitle?:string}) {
   const path=usePathname(); const router=useRouter();
   const {profile,error}=useWorkspaceProfile(); const [open,setOpen]=useState(false);
-  useEffect(()=>{if(error.includes("Please sign in"))router.replace("/dashboard/loginpage");},[error,router]);
+  useEffect(()=>{if(error.includes("Please sign in"))router.replace(path.startsWith("/Admin")?"/Adminlogin":"/dashboard/loginpage");},[error,router,path]);
   const messages=useInbox(profile?.id);const inbox={...messages,busy:messages.busy||!!profile?.view_only}; const [messagesOpen,setMessagesOpen]=useState(false); const closeMessages=useCallback(()=>setMessagesOpen(false),[]);
   const nav=(items:Item[])=>items.map(({href,title,icon:Icon})=><Link href={href} onClick={()=>setOpen(false)} className={`hd-nav-link ${(active||path)===href?"is-active":""}`} aria-current={(active||path)===href?"page":undefined} key={href}><Icon size={19} strokeWidth={1.8}/><span>{title}</span>{href==="/notifications"&&inbox.count>0&&<span className="hd-nav-unread">{inbox.count>99?"99+":inbox.count}</span>}</Link>);
   useEffect(()=>{const timer=setInterval(()=>{if(!document.hidden)void refreshWorkspaceProfile(true)},15000);return()=>clearInterval(timer)},[]);
-  if(error)return <div className="hd-boot"><Brand/><h2>Account access</h2><p role="alert">{error}</p><button className="hd-btn" onClick={()=>void refreshWorkspaceProfile(true)}>Retry</button><Link href="/dashboard/loginpage">Sign in</Link></div>;
+  if(error)return <div className="hd-boot"><Brand/><h2>Account access</h2><p role="alert">{error}</p><button className="hd-btn" onClick={()=>void refreshWorkspaceProfile(true)}>Retry</button><Link href={path.startsWith("/Admin")?"/Adminlogin":"/dashboard/loginpage"}>Sign in</Link></div>;
   if(!profile)return <div className="hd-boot"><div className="hd-spinner"/>Loading your dashboard…</div>;
   if(profile.role !== "admin" && profile.application_status !== "approved") return <main className="hd-boot"><Brand/><PreviewNotice/><h1><Greeting first={profile.first_name}/></h1><strong>Application status</strong><p>{profile.application_status==="rejected"?"Your application was declined.":"Your application is awaiting review."}</p><button className="hd-btn" onClick={()=>void refreshWorkspaceProfile(true)}>Refresh status</button><button onClick={async()=>{await signOut();router.replace("/dashboard/loginpage");}}>Sign out</button></main>;
   const initials=((profile.first_name?.[0]||"")+(profile.last_name?.[0]||"")).toUpperCase()||"H";
